@@ -1,0 +1,217 @@
+================================================================================
+  MÓDULO DE VIROSIS — CORRECCIÓN: LAS FOTOS NO SE SUBEN
+================================================================================
+
+QUÉ PASA
+  El registro sí se guarda, pero el flujo VIR_SubirFoto falla en la acción
+  CrearFoto con este error:
+    'dataUriToBinary' expects its parameter to be formatted as a valid data URI.
+    The provided value 'appres://blobmanager/...' was not formatted correctly.
+
+  Power Apps manda una referencia interna a la foto (appres://blobmanager/...)
+  y no la foto en sí. Esa referencia no se puede convertir con dataUriToBinary,
+  por eso la biblioteca VIR_FOTOS queda vacía.
+
+  SOLUCIÓN: mandar la foto como entrada de tipo ARCHIVO. Así Power Apps sube la
+  imagen real, venga de la cámara o de la galería.
+
+  Haz los pasos EN ESTE ORDEN.
+
+
+================================================================================
+PASO 1. FLUJO VIR_SubirFoto  (Power Automate)
+================================================================================
+
+1.1 Abre el flujo VIR_SubirFoto → Editar.
+
+1.2 Acción CrearFoto (primero se quita lo que usa las entradas viejas):
+      - Borra todo el contenido de "Nombre de archivo".
+      - Borra todo el contenido de "Contenido de archivo".
+
+1.3 Desencadenador "Cuando Power Apps llame a un flujo (V2)":
+      - Con los "…" de cada fila, ELIMINA estas dos entradas:
+          NombreArch (o NombreArchivo)
+          ContenidoB64
+      - Clic en "+ Agregar una entrada" → elige "Archivo" → nómbrala: Foto
+      - Las entradas deben quedar EN ESTE ORDEN:
+          1) RegistroID   (Número, ícono #)
+          2) Folio        (Texto)
+          3) Plot         (Texto)
+          4) Ensayo       (Texto)
+          5) Foto         (Archivo)
+      - Si RegistroID aparece con ícono "A" (Texto), elimínalo junto con Folio,
+        Plot y Ensayo, y vuelve a crearlos en el orden de arriba, con
+        RegistroID como Número.
+
+1.4 Vuelve a llenar la acción CrearFoto:
+      Dirección del sitio ........ tu sitio (sin cambio)
+      Ruta de la carpeta ......... /VIR_FOTOS (sin cambio)
+      Nombre de archivo .......... pestaña "fx" (Expresión), escribe:
+                                       triggerBody()?['file']?['name']
+                                   y pulsa Agregar.
+      Contenido de archivo ....... ícono del rayo (Contenido dinámico) →
+                                   en "Cuando Power Apps llame a un flujo (V2)"
+                                   elige "Foto" (contenido del archivo).
+                                   YA NO lleva dataUriToBinary.
+
+1.5 Revisa la acción Props:
+      Id ............. ItemId (de CrearFoto)
+      REGISTRO_ID .... RegistroID   (contenido dinámico, etiqueta de color)
+      FOLIO .......... Folio        (contenido dinámico, NO escrito a mano)
+      PLOT ........... Plot         (contenido dinámico)
+      ENSAYO ......... Ensayo       (contenido dinámico)
+      FECHA_FOTO ..... utcNow()     (expresión)
+      Title, Description, Expiration Date, Content type Id: vacíos.
+
+1.6 La acción "Responder a una aplicación o flujo de PowerApp" se queda igual
+    (salida Texto: resultado = ok).
+
+1.7 GUARDAR.
+
+1.8 Comprobación opcional: en el desencadenador abre la pestaña
+    "Vista de código". La entrada Foto debe aparecer con la clave "file".
+    Si aparece con otro nombre (por ejemplo "file_1"), cambia la expresión
+    del paso 1.4 por ese nombre:  triggerBody()?['file_1']?['name']
+
+
+================================================================================
+PASO 2. POWER APPS: VOLVER A AGREGAR EL FLUJO
+================================================================================
+
+2.1 En la app, panel Power Automate (ícono del rayo en la barra izquierda).
+2.2 En VIR_SubirFoto: "…" → Quitar de la app.
+2.3 "+ Agregar flujo" → VIR_SubirFoto.
+    (Si no lo vuelves a agregar, la app sigue mandando los parámetros viejos.)
+
+
+================================================================================
+PASO 3. CONTROL btnVirCapGuardar
+================================================================================
+
+■ btnVirCapGuardar  —  Botón  —  en cntVirPopCap → cntVirCapPie
+   Solo cambia OnSelect. Las demás propiedades se quedan como están.
+   Lo que cambió:
+     - VIR_SubirFoto.Run usa el orden nuevo: RegistroID; Folio; Plot; Ensayo;
+       y al final la foto como {contentBytes; name}.
+     - Si alguna foto no sube, avisa cuántas fallaron (colección colVirFotoErr).
+
+   • OnSelect =
+With({ret: IfError(Value(txtVirCapRet.Text); -1);
+      pob: Coalesce(varVirCapPlot.POBLACION; varVirPobDef)};
+    If(IsBlank(varVirCapEnsayo) Or IsBlank(varVirCapPlot);
+        Notify("Selecciona el ensayo y el plot"; NotificationType.Error);
+       Len(Trim(txtVirCapRet.Text)) = 0 Or ret < 0;
+        Notify("Escribe cuántas plantas retiraste (puede ser 0)"; NotificationType.Error);
+       ret > pob;
+        Notify("Las plantas retiradas (" & ret & ") superan la población del plot (" & pob & "). Corrige la población en Configuración → Plots."; NotificationType.Error);
+       ret > 0 And CountRows(colVirCapSint) = 0;
+        Notify("Selecciona al menos un síntoma"; NotificationType.Error);
+        Set(varVirOcupado; true);;
+        Set(varVirFechaReg; If(varVirEditId > 0; varVirEditRec.FECHA; Now()));;
+        Set(varVirFolio;
+            If(varVirEditId > 0;
+                varVirEditRec.FOLIO;
+                "VIR-" & Text(Year(varVirFechaReg) - 2000) & Text(Month(varVirFechaReg); "00") & Text(Day(varVirFechaReg); "00") &
+                "-" & Text(Hour(varVirFechaReg); "00") & Text(Minute(varVirFechaReg); "00") & Text(Second(varVirFechaReg); "00")));;
+        Set(varVirRegGuardado;
+            IfError(
+                Patch(VIR_REGISTROS;
+                    If(varVirEditId > 0; LookUp(VIR_REGISTROS; ID = varVirEditId); Defaults(VIR_REGISTROS));
+                    {FOLIO: varVirFolio;
+                     FECHA: varVirFechaReg;
+                     ANIO: Year(varVirFechaReg);
+                     CICLO_ID: varVirCapEnsayo.CICLO_ID;
+                     CICLO: varVirCapEnsayo.CICLO;
+                     ENSAYO_ID: varVirCapEnsayo.ID;
+                     ENSAYO: varVirCapEnsayo.NOMBRE;
+                     CULTIVO: varVirCapEnsayo.CULTIVO;
+                     PLOT_ID: varVirCapPlot.ID;
+                     PLOT: varVirCapPlot.PLOT;
+                     VARIEDAD: varVirCapPlot.VARIEDAD;
+                     POBLACION: pob;
+                     RETIRADAS: ret;
+                     SINTOMAS: Concat(colVirCapSint; T; "; ");
+                     NOTAS: txtVirCapNotas.Text;
+                     USUARIO: If(varVirEditId > 0; varVirEditRec.USUARIO; varVirUsuario);
+                     CORREO: If(varVirEditId > 0; varVirEditRec.CORREO; varVirCorreo);
+                     NUM_FOTOS: varVirFotosExist + CountRows(colVirFotos)});
+                Notify("No se pudo guardar: " & FirstError.Message; NotificationType.Error);;
+                Blank()));;
+        If(!IsBlank(varVirRegGuardado);
+            Clear(colVirFotoErr);;
+            ForAll(colVirFotos As F;
+                IfError(
+                    VIR_SubirFoto.Run(
+                        varVirRegGuardado.ID;
+                        varVirRegGuardado.FOLIO;
+                        varVirRegGuardado.PLOT;
+                        varVirRegGuardado.ENSAYO;
+                        {contentBytes: F.FOTO;
+                         name: varVirRegGuardado.FOLIO & "_" & F.N & "_" & Text(Minute(Now()); "00") & Text(Second(Now()); "00") & ".jpg"});
+                    Collect(colVirFotoErr; {N: F.N})));;
+            If(CountRows(colVirFotoErr) > 0;
+                Notify(CountRows(colVirFotoErr) & " foto(s) no se pudieron subir. Revisa el flujo VIR_SubirFoto."; NotificationType.Warning));;
+            RemoveIf(colVirReg; ID = varVirRegGuardado.ID);;
+            Collect(colVirReg; varVirRegGuardado);;
+            Select(btnVirAplicar);;
+            Notify("✔ Guardado " & varVirRegGuardado.FOLIO & " · Plot " & varVirRegGuardado.PLOT &
+                   " · " & (CountRows(colVirFotos) - CountRows(colVirFotoErr)) & " foto(s)"; NotificationType.Success);;
+            Clear(colVirFotos);;
+            Clear(colVirCapSint);;
+            Set(varVirCam; false);;
+            Set(varVirFotosExist; 0);;
+            If(varVirSig And varVirEditId = 0;
+                Set(varVirCapPlot;
+                    First(Sort(Filter(colVirPlotsCap;
+                        ENSAYO_ID = varVirCapEnsayo.ID And ACTIVO And ORDEN > varVirCapPlot.ORDEN); ORDEN)));;
+                Set(varVirCapHora; Now());;
+                Reset(txtVirCapRet);;
+                Reset(txtVirCapNotas);;
+                If(IsBlank(varVirCapPlot);
+                    Notify("Era el último plot del ensayo"; NotificationType.Information);;
+                    Set(varVirPopup; ""));
+                Set(varVirEditId; 0);;
+                Set(varVirPopup; "")
+            )
+        );;
+        Set(varVirSig; false);;
+        Set(varVirOcupado; false)
+    )
+)
+
+   NOTA: al escribir  VIR_SubirFoto.Run(  Power Apps muestra el orden de los
+   parámetros. Debe ser: número, texto, texto, texto y el archivo al final.
+   Si muestra otro orden, acomoda los argumentos de la llamada a ese orden.
+
+
+================================================================================
+PASO 4. LIMPIAR LOS REGISTROS DE PRUEBA
+================================================================================
+
+  Los registros que guardaste antes de esta corrección muestran 📷 1, 2 o 5,
+  pero sus fotos nunca subieron. Bórralos desde el Detalle (botón Eliminar) o
+  directamente en la lista VIR_REGISTROS.
+
+
+================================================================================
+PASO 5. PROBAR
+================================================================================
+
+  1) Nuevo registro con 1 foto de la cámara y 1 de la galería → Guardar.
+  2) Debe salir: "✔ Guardado VIR-… · Plot … · 2 foto(s)".
+  3) En la biblioteca VIR_FOTOS deben aparecer 2 archivos con REGISTRO_ID,
+     FOLIO, PLOT y ENSAYO llenos.
+  4) Abre el registro en el dashboard: en "Fotos (2)" se ven las miniaturas y
+     al tocarlas se amplían.
+
+  SI SIGUE FALLANDO
+  - Abre el flujo → Historial de ejecuciones (28 días) → la ejecución con
+    error → toca la acción en rojo y toma captura del mensaje.
+  - Si el error es en CrearFoto, revisa la expresión del nombre (paso 1.4 y
+    1.8).
+  - Si la app avisa "foto(s) no se pudieron subir" pero el flujo no tiene
+    ejecuciones, el flujo no se volvió a agregar a la app (paso 2).
+
+================================================================================
+  FIN
+================================================================================
