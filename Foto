@@ -1,0 +1,57 @@
+1. El visor está detrás de la ventana de detalle (lo más común)
+
+El visor sí se abre, pero queda detrás de la ventana de detalle y por eso no se ve.
+
+En la vista de árbol de scrVirosis, los contenedores deben quedar en este orden, de arriba hacia abajo:
+
+scrVirosis
+├─ cntVirOvEspera
+├─ cntVirOvVisor      ← debe estar ARRIBA de cntVirOvPopup
+├─ cntVirOvPick
+├─ cntVirOvPopup
+├─ cntVirRoot
+└─ (botones auxiliares)
+
+Si cntVirOvVisor está más abajo, haz clic derecho sobre él → Reordenar → Traer al frente. Luego haz lo mismo con cntVirOvEspera, para que quede hasta arriba.
+
+Revisa también que cntVirOvVisor esté directamente en scrVirosis y no dentro de cntVirOvPopup ni de cntVirPopDet.
+
+2. Que el clic en la imagen abra el visor directamente
+
+imgVirDetFoto — Imagen — dentro de la plantilla de galVirDetFotos
+
+OnSelect =
+Set(varVirFotoSel; ThisItem);;
+Set(varVirVisor; "FOTO")
+
+galVirDetFotos — Galería horizontal — en cntVirDetBody
+
+OnSelect =
+Set(varVirFotoSel; Self.Selected);;
+Set(varVirVisor; "FOTO")
+
+Una imagen dentro de la galería no siempre pasa el clic a la galería. Por eso conviene poner el OnSelect en la imagen misma.
+
+Debe quedar así (revísalo)
+
+cntVirOvVisor — Contenedor (manual) — en scrVirosis
+
+Visible = varVirVisor <> ""
+X = 0 · Y = 0 · Width = Parent.Width · Height = Parent.Height
+Fill = RGBA(0; 0; 0; 0,85)
+
+imgVirVisorFoto — Imagen — en cntVirOvVisor
+
+Visible = varVirVisor = "FOTO"
+Image = varVirFotoSel.Thumbnail.Large
+X = 10 · Y = 50 · Width = Parent.Width - 20 · Height = Parent.Height - 100
+ImagePosition = ImagePosition.Fit
+
+icoVirVisorCerrar — Icono — en cntVirOvVisor (arriba de las imágenes en el árbol)
+
+OnSelect = Set(varVirVisor; "")
+
+Si aún no se ve: después de tocar la foto, ve a Variables (el ícono (x) de la barra izquierda) → Variables globales → varVirVisor.
+
+Si dice FOTO, el problema es el orden del árbol (punto 1).
+Si está vacía, el clic no llega (punto 2).
