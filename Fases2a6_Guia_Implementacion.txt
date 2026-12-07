@@ -1,0 +1,557 @@
+FASES 2 A 6 · MONITOREO DE PLAGAS Y ENFERMEDADES — MAPA, MATRIZ, ANÁLISIS, GRÁFICAS Y ROLES
+App: Plagicidas / Planificador (pantalla scrPlanificador)
+============================================================================================
+
+ARCHIVOS
+  Fases2a6_Guia_Implementacion.txt   esta guía (pasos, cambios en controles existentes, pruebas)
+  Fase2_B3_cntMonBarra.txt           código para pegar · barra de selección + funciones (26 controles)
+  Fase2_B4_cntMonMapa.txt            código para pegar · mapa por planta (14)
+  Fase2_B5_cntMonCap.txt             código para pegar · popups: selector, leyenda, planta, detalle, visor (81)
+  Fase3_B6_cntMonMatriz.txt          código para pegar · matriz de evaluación (24)
+  Fase4_B7_cntMonAn.txt              código para pegar · análisis semanal (49)
+  Fase5_Graficas_Analisis.txt        fórmulas completas de las 13 gráficas del menú Análisis (sin QuickChart)
+
+QUÉ NO SE TOCA
+  Programación (cntApp), Costos (cntCostosMain), Aplicaciones y todo lo de la Fase 1.
+  En el menú Análisis solo cambia la propiedad Image de las 13 gráficas (Fase 5).
+
+CÓMO PEGAR (igual que en la Fase 1)
+  Abre el archivo → selecciona todo → copiar → en la vista de árbol selecciona el control indicado → Ctrl+V.
+  Para ordenar dentro de un contenedor: clic derecho → Reordenar → Subir / Bajar (o arrastrar en el árbol).
+
+ORDEN FINAL DENTRO DE cntMon (de arriba hacia abajo en el árbol)
+  cntMonHead · galMonTabs · cntMonBarra · cntMonMapa · cntMonMatriz · cntMonAn · cntMonConf
+
+ORDEN A NIVEL DE PANTALLA (arriba = al frente)
+  cntMonCap · cntMonPop · (popups existentes) · cntRoot
+
+============================================================================================
+FASE 2 · MAPA POR PLANTA, POPUP DE PLANTA CON FOTOS Y ENVÍO DE PENDIENTES
+============================================================================================
+2.1 SHAREPOINT · 3 COLUMNAS NUEVAS (a mano, 2 minutos)
+  Lista MON_EVAL → + Agregar columna:
+     NIVEL    → Número (0 decimales)           (nivel máximo de la planta: el mapa se pinta sin leer detalles)
+     VALORES  → Varias líneas de texto, texto sin formato   (resumen "|idPlaga=valor|…")
+  Lista MON_DET → + Agregar columna:
+     TIPO     → Una línea de texto              (MAPA o MATRIZ)
+  Escribe el nombre EXACTO al crearla (así queda igual el nombre interno).
+
+2.2 FLUJO MON_SubirFoto   (igual al de Virosis que ya funciona)
+  Crear → Flujo de nube instantáneo → desencadenador "PowerApps (V2)" → Nombre: MON_SubirFoto
+  PASO 1  Entradas, EN ESTE ORDEN:
+            EVAL_ID  → Número
+            NAVE_ID  → Número
+            HILERA   → Número
+            PLANTA   → Número
+            Foto     → Archivo
+  PASO 2  SharePoint → "Crear archivo"   (renombrar: CrearFoto)
+            Dirección del sitio : tu sitio
+            Ruta de la carpeta  : /MON_FOTOS
+            Nombre de archivo   : contenido dinámico → Foto name
+            Contenido de archivo: contenido dinámico → Foto contentBytes
+  PASO 3  SharePoint → "Actualizar propiedades del archivo"   (renombrar: Props)
+            Biblioteca : MON_FOTOS
+            Id         : contenido dinámico → ItemId (de CrearFoto)
+            EVAL_ID    : EVAL_ID        NAVE_ID : NAVE_ID
+            HILERA     : HILERA         PLANTA  : PLANTA
+            FECHA_FOTO : pestaña Expresión (fx) → utcNow()
+  PASO 4  Power Apps → "Responder a una aplicación o flujo de PowerApp"
+            + Agregar una salida → Texto → nombre: resultado → valor: ok
+  (Todos los valores se insertan desde contenido dinámico; no los escribas a mano.)
+
+2.3 ORÍGENES DE DATOS EN LA APP
+  Datos → Agregar datos → SharePoint → tu sitio: MON_EVAL, MON_DET y MON_FOTOS (está en Bibliotecas).
+  Si MON_EVAL o MON_DET ya estaban agregadas: … → Actualizar (para ver NIVEL, VALORES y TIPO).
+  Panel Power Automate → Agregar flujo → MON_SubirFoto.
+  Hazlo ANTES de pegar los bloques.
+
+2.4 PEGAR LOS BLOQUES
+  a) Borra el contenedor de la Fase 1 cntMonMapa (el que solo tiene lblMonMapaPend).
+  b) Bloque 3 · Fase2_B3_cntMonBarra.txt → selecciona galMonTabs → Ctrl+V.
+     Debe quedar dentro de cntMon, justo debajo de galMonTabs.
+  c) Bloque 4 · Fase2_B4_cntMonMapa.txt → selecciona cntMonBarra → Ctrl+V.
+     Debe quedar debajo de cntMonBarra.
+  d) Bloque 5 · Fase2_B5_cntMonCap.txt → selecciona la pantalla scrPlanificador → Ctrl+V.
+     Debe quedar a nivel de pantalla, ARRIBA de todo (Reordenar → Traer al frente).
+
+2.5 DOS CONTROLES QUE SE INSERTAN A MANO (la cámara y la galería no se pueden pegar como código)
+
+  Control   : camMonP
+  Tipo      : Cámara   (Insertar → Medios → Cámara)
+  Ubicación : scrPlanificador > cntMonCap > cntMonPlanta, justo DEBAJO de lblMonPCamAyuda
+  Propiedades:
+     Visible       = varMonCam
+     Height        = 220
+     FillPortions  = 0
+     AlignInContainer = AlignInContainer.Stretch
+     StreamRate    = 100
+     OnSelect      =
+Collect(colMonDraftFot; {N: Coalesce(Max(colMonDraftFot; N); 0) + 1; F: Self.Photo})
+
+  Control   : addMonPGal
+  Tipo      : Agregar imagen  (Insertar → Medios → Agregar imagen; se crea un grupo con una imagen y un botón:
+              BORRA la imagen y deja solo el botón; renómbralo addMonPGal)
+  Ubicación : scrPlanificador > cntMonCap > cntMonPlanta > cntMonPFotAcc, a la derecha de btnMonPCam
+  Propiedades:
+     Text          = "🖼  Galería"
+     Width         = 120
+     Height        = 36
+     FillPortions  = 0
+     Fill          = RGBA(255; 255; 255; 1)
+     Color         = RGBA(20; 83; 45; 1)
+     BorderColor   = RGBA(203; 213; 225; 1)
+     BorderThickness = 1
+     ChangePictureText = "🖼  Galería"
+     OnChange      =
+If(!IsBlank(Self.Media);
+    Collect(colMonDraftFot; {N: Coalesce(Max(colMonDraftFot; N); 0) + 1; F: Self.Media})
+);;
+Reset(Self)
+
+  Cada toque en la imagen de la cámara agrega una foto; cada uso de Galería agrega otra. Se pueden tomar
+  todas las que se necesiten antes de guardar la planta.
+
+2.6 CAMBIO EN UN CONTROL DE LA FASE 1
+
+  Control   : btnMonCargarConf
+  Tipo      : Botón (oculto)
+  Ubicación : scrPlanificador > cntRoot > cntMon > cntMonHead
+  Propiedad : OnSelect
+  Fórmula completa:
+
+Concurrent(
+    ClearCollect(colMonSitios; Sort(MON_SITIOS; Title));
+    ClearCollect(colMonNaves; Sort(MON_NAVES; Title));
+    ClearCollect(colMonPlagas; Sort(MON_PLAGAS; ORDEN));
+    ClearCollect(colMonUsuarios; Sort(MON_USUARIOS; Title))
+);;
+Set(varMonRol;
+    If(CountRows(colMonUsuarios) = 0;
+        "Administrador";
+        Coalesce(LookUp(colMonUsuarios; Lower(Trim(CORREO)) = Lower(User().Email) && ACTIVO).ROL; "Visualizador")
+    )
+);;
+Set(varMonCapPop; "");;
+If(IsBlank(varMonCfTab); Set(varMonCfTab; "SIT"));;
+If(IsBlank(varMonTab) || (varMonTab = "CONF" && varMonRol <> "Administrador") || (varMonTab = "MATRIZ" && varMonRol = "Visualizador");
+    Set(varMonTab; If(varMonRol = "Administrador" && CountRows(colMonSitios) = 0; "CONF"; "MAPA"))
+);;
+If(!IsBlank(varMonSitioSel.ID); Set(varMonSitioSel; LookUp(colMonSitios; ID = varMonSitioSel.ID)));;
+If(IsBlank(varMonIni);
+    Set(varMonIni; DateAdd(Today(); 1 - Weekday(Today(); StartOfWeek.Monday); TimeUnit.Days));;
+    Set(varMonFin; DateAdd(varMonIni; 6; TimeUnit.Days))
+);;
+If(IsBlank(varMonAnScope); Set(varMonAnScope; "NAVE");; Set(varMonAnFuente; "MAPA");; Set(varMonAnModo; "J"));;
+If(IsBlank(varMonPag); Set(varMonPag; 0));;
+If(IsBlank(varMonCultivo) && CountRows(Distinct(Filter(colMonSitios; ACTIVO); CULTIVO)) = 1;
+    Set(varMonCultivo; First(Distinct(Filter(colMonSitios; ACTIVO); CULTIVO)).Value)
+);;
+If(!IsBlank(varMonCultivo);
+    ClearCollect(colMonPlagasCult; Sort(Filter(colMonPlagas; ACTIVO && (IsBlank(CULTIVOS) || CULTIVOS = "," || ("," & varMonCultivo & ",") in CULTIVOS)); ORDEN))
+);;
+If(!IsBlank(varMonSitio.ID); Set(varMonSitio; LookUp(colMonSitios; ID = varMonSitio.ID)));;
+If(!IsBlank(varMonNave.ID);
+    Set(varMonNave; LookUp(colMonNaves; ID = varMonNave.ID));;
+    Select(btnMonCargarSemana)
+)
+
+  (Agrega: semana actual por defecto, cultivo automático si solo hay uno, plagas del cultivo y recarga
+   de la nave elegida al volver a la sección.)
+
+2.7 ESTRUCTURA DE LO QUE SE PEGA
+  Bloque 3 → scrPlanificador > cntRoot > cntMon (debajo de galMonTabs)
+cntMonBarra  [Contenedor]   ← barra de selección + botones auxiliares
+   cntMonFiltros  [Contenedor]   ← cultivo → invernadero/ensayo → nave/lote, año, semana, fechas, enviar
+      btnMonPkCultivo  [Botón]
+      btnMonPkSitio  [Botón]
+      btnMonPkNave  [Botón]
+      cntMonAnioNav  [Contenedor]
+         icoMonAnioPrev  [Icono moderno]
+         txtMonAnio  [Entrada de texto]
+         icoMonAnioNext  [Icono moderno]
+      cntMonSemNav  [Contenedor]
+         icoMonSemPrev  [Icono moderno]
+         lblMonSem  [Etiqueta]
+         txtMonSem  [Entrada de texto]
+         icoMonSemNext  [Icono moderno]
+      dpMonIni  [Selector de fecha]
+      dpMonFin  [Selector de fecha]
+      btnMonEnviar  [Botón]   ← envía todo lo guardado en el equipo
+   cntMonAux  [Contenedor]   ← botones auxiliares ocultos (funciones)
+      btnMonIrSemana  [Botón]   ← aplica la semana elegida
+      btnMonCargarSemana  [Botón]   ← carga evaluaciones, detalles y fotos de la nave y semana
+      btnMonPintar  [Botón]   ← calcula los colores de las celdas de la página
+      btnMonAbrir  [Botón]   ← abre el popup de la planta
+      btnMonGuardarPlanta  [Botón]   ← guarda la planta en el equipo (pendiente)
+      btnMonMxIniciar  [Botón]   ← prepara la matriz (Fase 3)
+      btnMonAbrirDet  [Botón]   ← abre el detalle de la planta (Fase 4)
+      btnMonAnCargar  [Botón]   ← calcula el análisis semanal (Fase 4)
+
+  Bloque 4 → scrPlanificador > cntRoot > cntMon (debajo de cntMonBarra)
+cntMonMapa  [Contenedor]
+   cntMonMapBar  [Contenedor]
+      lblMonMapCnt  [Etiqueta]
+      btnMonLeyenda  [Botón]
+      lblMonMapEsp  [Etiqueta]
+      cntMonMapPag  [Contenedor]
+         icoMonMapPagAnt  [Icono moderno]
+         lblMonMapPag  [Etiqueta]
+         icoMonMapPagSig  [Icono moderno]
+   lblMonMapMsg  [Etiqueta]
+   cntMonMapScroll  [Contenedor]
+      galMonCel  [Galería vertical]   ← mapa: una celda = una planta
+         btnMonCel  [Botón]
+   lblMonMapNota  [Etiqueta]
+
+  Bloque 5 → scrPlanificador (nivel de pantalla, al frente)
+cntMonCap  [Contenedor (manual)]   ← capa de popups de captura (fondo oscuro)
+   btnMonCapFondo  [Botón]
+   cntMonPick  [Contenedor]   ← popup selector (cultivo / invernadero / nave)
+      cntMonPickHead  [Contenedor]
+         lblMonPickTit  [Etiqueta]
+         icoMonPickCerrar  [Icono]
+      txtMonPickBuscar  [Entrada de texto]
+      lblMonPickVacio  [Etiqueta]
+      galMonPick  [Galería vertical]
+         lblMonPickT  [Etiqueta]
+         lblMonPickS  [Etiqueta]
+         btnMonPickSel  [Botón]
+         icoMonPickOk  [Icono]
+   cntMonLey  [Contenedor]   ← popup leyenda y color por plaga
+      cntMonLeyHead  [Contenedor]
+         lblMonLeyTit  [Etiqueta]
+         icoMonLeyCerrar  [Icono]
+      lblMonLeyVerCap  [Etiqueta]
+      galMonLeyVer  [Galería vertical]
+         recMonLeyVerC  [Rectángulo]
+         lblMonLeyVerT  [Etiqueta]
+         btnMonLeyVerSel  [Botón]
+      lblMonLeyNivCap  [Etiqueta]
+      galMonLeyNiv  [Galería vertical]
+         btnMonLeyNivC  [Botón]
+         lblMonLeyNivT  [Etiqueta]
+      lblMonLeyNota  [Etiqueta]
+   cntMonPlanta  [Contenedor]   ← popup de la planta
+      cntMonPHead  [Contenedor]
+         cntMonPHeadTxt  [Contenedor]
+            lblMonPTit  [Etiqueta]
+            lblMonPSub  [Etiqueta]
+         icoMonPCerrar  [Icono]
+      galMonPEst  [Galería horizontal]
+         btnMonPEst  [Botón]
+      btnMonPCero  [Botón]
+      galMonPV  [Galería vertical]   ← plagas de la planta: conteo / escala / sí-no
+         recMonPVCol  [Rectángulo]
+         lblMonPVNom  [Etiqueta]
+         lblMonPVSub  [Etiqueta]
+         btnMonPVMenos  [Botón]
+         txtMonPVNum  [Entrada de texto]
+         btnMonPVMas  [Botón]
+         galMonPVEsc  [Galería horizontal]
+            btnMonPVEsc  [Botón]
+         btnMonPVNo  [Botón]
+         btnMonPVSi  [Botón]
+         recMonPVSep  [Rectángulo]
+      lblMonPComCap  [Etiqueta]
+      txtMonPCom  [Entrada de texto]
+      cntMonPFotAcc  [Contenedor]
+         lblMonPFotCap  [Etiqueta]
+         btnMonPCam  [Botón]
+      lblMonPCamAyuda  [Etiqueta]
+      galMonPFot  [Galería horizontal]
+         imgMonPFot  [Imagen]
+         icoMonPFotQuitar  [Icono]
+      cntMonPBtns  [Contenedor]
+         btnMonPGuardarSig  [Botón]
+         btnMonPGuardar  [Botón]
+   cntMonDet  [Contenedor]   ← detalle de la planta (análisis)
+      cntMonDetHead  [Contenedor]
+         cntMonDetHeadTxt  [Contenedor]
+            lblMonDetTit  [Etiqueta]
+            lblMonDetSub  [Etiqueta]
+         icoMonDetCerrar  [Icono]
+      htmlMonDetVal  [Texto HTML]
+      lblMonDetFotCap  [Etiqueta]
+      lblMonDetSinFot  [Etiqueta]
+      galMonDetFot  [Galería horizontal]
+         imgMonDetFot  [Imagen]
+         lblMonDetFotF  [Etiqueta]
+      lblMonDetHistCap  [Etiqueta]
+      galMonDetHist  [Galería vertical]
+         lblMonDetHistS  [Etiqueta]
+         lblMonDetHistT  [Etiqueta]
+         recMonDetHistSep  [Rectángulo]
+      btnMonDetEditar  [Botón]
+   cntMonVisor  [Contenedor (manual)]   ← foto ampliada
+      imgMonVisor  [Imagen]
+      icoMonVisorCerrar  [Icono]
+
+2.8 CÓMO FUNCIONA (y por qué no se traba)
+  • Selección por popups: Cultivo → Invernadero/ensayo → Nave/lote. Al elegir uno se abre el siguiente;
+    si el invernadero tiene una sola nave, se elige sola.
+  • Semana: flechas de año y semana, o escribir el número; las fechas Desde/Hasta inician en la semana actual
+    (lunes a domingo) y permiten un rango libre.
+  • Solo se descarga la nave y el periodo elegidos (filtros delegables por NAVE_ID y FECHA).
+  • El mapa muestra máximo 400 plantas por página (hileras por página = 400 ÷ plantas por hilera);
+    las flechas "Hileras a–b de N" cambian de página. Los colores se calculan UNA vez por página
+    (btnMonPintar); cada celda solo lee su color.
+  • Cada celda = una planta. Gris = sin evaluar; verde claro a rojo = nivel. Borde azul = guardada en el
+    equipo, falta enviar. ▪ = tiene foto. La columna izquierda muestra la hilera (H1, H2…) y la fila de
+    arriba el número de planta cada 5.
+  • Popup de planta:
+      - Filtro de estrato (Planta completa / Alto / Medio / Bajo): muestra las plagas de ese estrato.
+      - Plagas → cantidad con − / + o escribiendo el número.
+      - Enfermedades → botones de severidad 0 a N.
+      - Virus y presencia → Sí / No.
+      - "Sin plagas ni enfermedades" pone todo en 0.
+      - Comentario y varias fotos (cámara o galería).
+      - "Guardar y siguiente" pasa a la planta siguiente en el sentido de numeración de la nave.
+  • Guardar NO espera a SharePoint: queda en el equipo (pendiente). El botón naranja/verde
+    "Enviar N pendientes" sube todo junto: evaluaciones, detalles y fotos. Se pone naranja con 20 o más.
+    Si algo falla, lo que no se envió sigue pendiente y se puede reintentar.
+    Importante: envía los pendientes antes de cerrar la app.
+  • El color del mapa puede ser por nivel máximo de la planta o por una plaga (botón "Color… leyenda").
+
+2.9 PRUEBAS FASE 2
+  [ ] Elegir cultivo → se abre invernadero → nave; el mapa aparece con las hileras de la página 1.
+  [ ] La semana y las fechas muestran la semana actual; las flechas cambian de semana y año.
+  [ ] Tocar una planta → popup con las plagas del cultivo según su método (conteo, escala, sí/no).
+  [ ] Tomar 2 fotos con cámara y 1 de galería → aparecen 3 miniaturas; quitar una con la ✕.
+  [ ] Guardar y siguiente → la celda cambia de color con borde azul y se abre la planta siguiente.
+  [ ] "Enviar N pendientes" → aviso de enviados; los bordes azules desaparecen; en SharePoint aparecen
+      filas en MON_EVAL, MON_DET (solo valores > 0) y las fotos en MON_FOTOS con EVAL_ID.
+  [ ] Volver a tocar una planta ya evaluada → muestra los valores guardados ("ya evaluada: se actualiza").
+  [ ] Leyenda → elegir una plaga → el mapa se recolorea solo para esa plaga.
+  [ ] Nave con más de 400 plantas → aparecen las flechas de páginas de hileras.
+  [ ] Con rol Visualizador: el mapa se ve, pero al tocar una planta avisa que no puede registrar.
+
+============================================================================================
+FASE 3 · MATRIZ DE EVALUACIÓN
+============================================================================================
+3.1 PEGAR
+  a) Borra el contenedor de la Fase 1 cntMonMatriz (el que solo tiene lblMonMatrizPend).
+  b) Fase3_B6_cntMonMatriz.txt → selecciona cntMonMapa → Ctrl+V → debe quedar debajo de cntMonMapa.
+
+3.2 CAMBIOS EN CONTROLES DE LA FASE 1 (pestañas: agrega "Análisis semanal" y oculta Matriz al Visualizador)
+
+  Control   : galMonTabs
+  Tipo      : Galería horizontal
+  Ubicación : scrPlanificador > cntRoot > cntMon
+  Propiedad : Items
+  Fórmula completa:
+
+Filter(
+    Table({Cod: "MAPA"; Txt: "Mapa por planta"}; {Cod: "MATRIZ"; Txt: "Matriz de evaluación"}; {Cod: "AN"; Txt: "Análisis semanal"}; {Cod: "CONF"; Txt: "Configuración"});
+    (Cod <> "CONF" || varMonRol = "Administrador") && (Cod <> "MATRIZ" || varMonRol <> "Visualizador")
+)
+
+  Control   : btnMonTabs
+  Tipo      : Botón
+  Ubicación : scrPlanificador > cntRoot > cntMon > galMonTabs (plantilla)
+  Propiedad : OnSelect
+  Fórmula completa:
+
+Set(varMonTab; ThisItem.Cod);;
+If(ThisItem.Cod = "MATRIZ"; Select(btnMonMxIniciar));;
+If(ThisItem.Cod = "AN"; Select(btnMonAnCargar))
+
+  (La pestaña "Análisis semanal" queda vacía hasta pegar la Fase 4.)
+
+3.3 ESTRUCTURA
+  Bloque 6 → scrPlanificador > cntRoot > cntMon (debajo de cntMonMapa)
+cntMonMatriz  [Contenedor]
+   cntMonMxBar  [Contenedor]
+      lblMonMxPuntoCap  [Etiqueta]
+      txtMonMxPunto  [Entrada de texto]
+      lblMonMxPlCap  [Etiqueta]
+      txtMonMxPlantas  [Entrada de texto]
+      lblMonMxEsp  [Etiqueta]
+      btnMonMxLimpiar  [Botón]
+      btnMonMxGuardar  [Botón]
+   lblMonMxMsg  [Etiqueta]
+   galMonMx  [Galería vertical]   ← matriz: ¿existe? Sí/No y escala 0–N
+      recMonMxBg  [Rectángulo]
+      lblMonMxTit  [Etiqueta]
+      lblMonMxPreg  [Etiqueta]
+      btnMonMxSi  [Botón]
+      btnMonMxNo  [Botón]
+      galMonMxEsc  [Galería horizontal]
+         btnMonMxEsc  [Botón]
+   lblMonMxListaCap  [Etiqueta]
+   galMonMxLista  [Galería vertical]   ← puntos guardados del periodo
+      lblMonMxLP  [Etiqueta]
+      lblMonMxLR  [Etiqueta]
+      icoMonMxBorrar  [Icono]
+      recMonMxLSep  [Rectángulo]
+
+3.4 CÓMO FUNCIONA
+  • Barra compacta: Punto (se propone el siguiente), Plantas revisadas, Limpiar y Guardar punto.
+  • Por grupo (Plagas, Enfermedades, Virus): "¿Existe…?" Sí / No. Con Sí aparecen solo esas plagas con su
+    escala 0–N (la ESCALA de cada plaga en Configuración; presencia = 0/1). Con No todo el grupo queda en 0.
+  • No deja guardar si falta responder Sí/No en algún grupo.
+  • La matriz se guarda directo en SharePoint (son pocos puntos): MON_EVAL con TIPO = MATRIZ, PUNTO y
+    PLANTAS_REV, y MON_DET solo con valores mayores que 0.
+  • Lista de puntos del periodo con su resumen. El Administrador puede borrar un punto (dos toques en la papelera).
+
+3.5 PRUEBAS FASE 3
+  [ ] Pestaña Matriz → todos los grupos sin responder; Guardar avisa qué falta.
+  [ ] Plagas: Sí → aparecen las plagas con 0–10; Enfermedades: No; Virus: No → Guardar punto 1.
+  [ ] El punto aparece en la lista y el número cambia a 2.
+  [ ] Con rol Visualizador la pestaña Matriz no aparece.
+
+============================================================================================
+FASE 4 · ANÁLISIS SEMANAL (mapa de calor, tendencias y prioridades)
+============================================================================================
+4.1 PEGAR
+  Fase4_B7_cntMonAn.txt → selecciona cntMonMatriz → Ctrl+V → debe quedar debajo de cntMonMatriz.
+  (El detalle de la planta y el visor de fotos ya se pegaron en el Bloque 5.)
+
+4.2 DÓNDE QUEDA Y POR QUÉ
+  Es la pestaña "Análisis semanal" de Monitoreo: usa la misma barra (cultivo, invernadero, nave, semana)
+  y el mismo mapa ya calculado, así no se vuelve a descargar nada para el mapa de calor. El menú Análisis
+  conserva sus 4 pestañas históricas (lista MONITOREO), ahora sin QuickChart (Fase 5).
+
+4.3 ESTRUCTURA
+  Bloque 7 → scrPlanificador > cntRoot > cntMon (debajo de cntMonMatriz)
+cntMonAn  [Contenedor]   ← análisis semanal (con desplazamiento vertical)
+   cntMonAnBar  [Contenedor]
+      galMonAnScope  [Galería horizontal]
+         btnMonAnScope  [Botón]
+      galMonAnFuente  [Galería horizontal]
+         btnMonAnFuente  [Botón]
+      lblMonAnEsp  [Etiqueta]
+      btnMonAnActualizar  [Botón]
+   lblMonAnMsg  [Etiqueta]
+   htmlMonAnKpi  [Texto HTML]   ← 4 indicadores
+   htmlMonAnHall  [Texto HTML]   ← hallazgos
+   cntMonAnMapa  [Contenedor]
+      cntMonAnMapHead  [Contenedor]
+         cntMonAnMapTxt  [Contenedor]
+            lblMonAnMapTit  [Etiqueta]
+            lblMonAnMapSub  [Etiqueta]
+         btnMonAnLeyenda  [Botón]
+         cntMonAnPag  [Contenedor]
+            icoMonAnPagAnt  [Icono moderno]
+            lblMonAnPag  [Etiqueta]
+            icoMonAnPagSig  [Icono moderno]
+      cntMonAnMapScroll  [Contenedor]
+         galMonAnCel  [Galería vertical]   ← mapa de calor (toca = detalle)
+            btnMonAnCel  [Botón]
+   cntMonAnFila  [Contenedor]
+      cntMonAnIncCard  [Contenedor]
+         lblMonAnIncTit  [Etiqueta]
+         lblMonAnIncSub  [Etiqueta]
+         imgMonAnInc  [Imagen]   ← barras SVG incidencia por plaga
+      cntMonAnHeatCard  [Contenedor]
+         lblMonAnHeatTit  [Etiqueta]
+         lblMonAnHeatSub  [Etiqueta]
+         htmlMonAnHeat  [Texto HTML]   ← tabla plaga × semana
+   cntMonAnTend  [Contenedor]
+      lblMonAnTendTit  [Etiqueta]
+      lblMonAnTendSub  [Etiqueta]
+      cntMonAnTendBar  [Contenedor]
+         galMonAnSer  [Galería horizontal]
+            btnMonAnSer  [Botón]
+         galMonAnModo  [Galería horizontal]
+            btnMonAnModo  [Botón]
+      imgMonAnTend  [Imagen]   ← líneas SVG (Juntas)
+      galMonAnInd  [Galería vertical]   ← una gráfica por plaga (Individual)
+         lblMonAnIndT  [Etiqueta]
+         imgMonAnIndG  [Imagen]
+   cntMonAnPrio  [Contenedor]
+      lblMonAnPrioTit  [Etiqueta]
+      lblMonAnPrioSub  [Etiqueta]
+      htmlMonAnPrio  [Texto HTML]   ← prioridades para la planificación
+
+4.4 QUÉ CALCULA (btnMonAnCargar, solo al abrir la pestaña, al cambiar alcance o con "Actualizar")
+  • Alcance: "Esta nave" o "Todo el invernadero"; Fuente: "Mapa por planta" o "Matriz".
+  • Descarga 8 semanas (la elegida y 7 anteriores) por nave, con filtros delegables, y agrupa una sola vez.
+  • Incidencia % = unidades con presencia ÷ unidades evaluadas (unidad = planta en el mapa, punto en la matriz).
+  • Índice: conteo → individuos por planta; escala → índice de severidad (McKinney) = Σ grados ÷ (n × máx) × 100;
+    presencia → plantas positivas.
+  • Alerta ("Programar aplicación"): promedio en plantas positivas ≥ UMBRAL y incidencia ≥ 15 %;
+    en virus y presencia, cualquier planta positiva.
+  • Indicadores: unidades evaluadas, incidencia general (plantas con al menos una plaga), plagas en acción y
+    naves en alerta.
+  • Hallazgos: plagas sobre umbral y subidas de 8 puntos o más frente a la semana anterior.
+  • Mapa de calor por planta: tocar una planta abre su detalle (valores con nivel, comentario, fotos con
+    ampliación —solo ver— e historial de 8 semanas) y el botón "Editar monitoreo" lleva a la captura.
+  • Incidencia por plaga (barras SVG con marca de la semana anterior), Plaga × semana (tabla de calor),
+    Tendencia con selección de plagas: "Juntas" (una gráfica, etiqueta directa al final de cada línea) o
+    "Individual" (una gráfica por plaga), y Prioridades por nave para la planificación semanal.
+  • Todas las gráficas son SVG generadas en la app: no dependen de QuickChart ni de internet.
+
+4.5 PRUEBAS FASE 4
+  [ ] Pestaña Análisis semanal → indicadores y gráficas de la semana elegida.
+  [ ] Cambiar a "Todo el invernadero" → los números suman todas las naves.
+  [ ] Tocar plagas en Tendencia → se agregan o quitan líneas; "Individual" muestra una gráfica por plaga.
+  [ ] Tocar una planta del mapa de calor → detalle con fotos; tocar una foto → se amplía; ✕ cierra.
+  [ ] "Editar monitoreo" → regresa a Mapa con el popup de esa planta.
+
+============================================================================================
+FASE 5 · LAS 4 PESTAÑAS DEL MENÚ ANÁLISIS SIN QUICKCHART
+============================================================================================
+5.1 QUÉ CAMBIA
+  Solo la propiedad Image de 13 controles Imagen. Siguen usando colAnFecha, que ya calcula
+  btnAplicarFiltrosMonitoreo: los filtros, totales, tablas y textos HTML de esas pestañas no cambian y
+  están correctos.
+  Cada gráfica ahora es una imagen SVG hecha dentro de la app: carga al instante, funciona sin
+  internet y conserva los mismos colores y series.
+
+5.2 CÓMO
+  Abre Fase5_Graficas_Analisis.txt. Para cada control: selecciónalo en el árbol → propiedad Image →
+  borra la fórmula actual → pega la nueva completa.
+  Si alguna imagen se ve recortada: propiedad ImagePosition = ImagePosition.Fit.
+
+5.3 CONTROLES (todos de tipo Imagen, dentro de scrPlanificador > cntRoot > cntAnalisis)
+  Image7          pestaña Monitoreo     Mosca blanca (línea) y plantas con virus (barras)
+  Image8          pestaña Monitoreo     Trips con línea de promedio
+  imgCardGraf     pestaña Monitoreo     Ácaros, araña roja, fungus gnat, gusano, picudo y pulgón
+  Image10         pestaña Monitoreo     Plantas con virus
+  Image9          pestaña Monitoreo     Trips y mosca blanca
+  Image11         pestaña Plagas        Trips y mosca blanca
+  Image12         pestaña Plagas        Ácaros, araña roja, fungus gnat, gusano, picudo y pulgón
+  imgCardGraf_1   pestaña Plagas        Plantas con virus
+  Image13         pestaña Enfermedades  Alternaria, cenicilla, cladosporium, mildiu y phytophthora
+  imgCardGraf_2   pestaña Enfermedades  Plantas con marchitez
+  Image11_1       pestaña Plagueos      Trips y mosca blanca
+  Image12_1       pestaña Plagueos      Ácaros, araña roja, fungus gnat, gusano, picudo y pulgón
+  Image13_1       pestaña Plagueos      Alternaria, cenicilla, cladosporium, mildiu y phytophthora
+
+5.4 PRUEBAS FASE 5
+  [ ] Menú Análisis → cada pestaña muestra sus gráficas con fechas dd/mm abajo y leyenda arriba.
+  [ ] Cambiar fechas o cultivo → las gráficas se actualizan igual que antes.
+  [ ] Periodo sin registros → "Sin registros en el periodo".
+
+============================================================================================
+FASE 6 · ROLES (ya quedan aplicados con las fases anteriores)
+============================================================================================
+  Rol            Mapa                  Matriz      Análisis semanal   Configuración   Menú Análisis
+  -------------  --------------------  ----------  -----------------  --------------  -------------
+  Administrador  ve y registra         registra y  sí                 sí              sí
+                                       borra puntos
+  Aplicador      ve y registra         registra    sí                 no              sí
+  Visualizador   solo ve (no registra) no aparece  sí                 no              sí
+
+  • El rol se lee de MON_USUARIOS al entrar a Monitoreo (btnMonCargarConf). Sin usuarios = Administrador.
+  • Dónde se controla: galMonTabs.Items (pestañas), btnMonCel.OnSelect (no abre captura a Visualizador),
+    btnMonMxGuardar.DisplayMode, btnMonDetEditar.Visible, icoMonMxBorrar.Visible.
+  • Acceso a la app y a las listas: con el grupo de Guia_Acceso_Automatico.txt.
+
+============================================================================================
+SI ALGO NO SALE
+============================================================================================
+  • Muchas fórmulas en rojo tras pegar: falta agregar MON_EVAL, MON_DET, MON_FOTOS o el flujo MON_SubirFoto
+    (2.3), o faltan las columnas NIVEL / VALORES / TIPO (2.1) → Datos → … → Actualizar.
+  • Errores con colMonDraftFot (miniaturas de fotos): faltan camMonP y addMonPGal (2.5); desaparecen al crearlos.
+  • btnMonPVEsc o btnMonMxEsc no marcan el valor: revisa que el Bloque 5 y 6 se pegaron completos
+    (galerías anidadas galMonPVEsc / galMonMxEsc).
+  • "MON_SubirFoto.Run … argumentos": quita el flujo de la app y vuelve a agregarlo (después de cualquier
+    cambio en sus entradas).
+  • Fotos que no suben: el flujo debe tener la entrada Foto de tipo Archivo y usar "Foto contentBytes".
+  • La barra de selección se corta en alguna tableta: cambia la altura de cntMonFiltros y cntMonBarra
+    (el número 82 por 126).
+  • Un botón auxiliar no responde a Select(): pon su Visible = true y Width = 1, Height = 1 (queda
+    invisible a la vista).
+  • El mapa tarda en una nave muy grande: es normal la primera vez de cada página; luego cada planta se
+    actualiza sola sin recalcular todo.

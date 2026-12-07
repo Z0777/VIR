@@ -1,0 +1,1570 @@
+- cntMonCap:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      Visible: |-
+        =varMonCapPop <> "" && !IsBlank(varMonCapPop)
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnMonCapFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(229, 231, 235, 1)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varMonCapPop, ""); Set(varMonCam, false)
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =10
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntMonPick:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(Parent.Height - 16, 560)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutOverflowY: =LayoutOverflow.Hide
+            PaddingBottom: =14
+            PaddingLeft: =14
+            PaddingRight: =14
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Visible: |-
+              =varMonCapPop = "PICK"
+            Width: =Min(Parent.Width - 16, 460)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(8, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntMonPickHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblMonPickTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          =Switch(varMonPick, "CULTIVO", "Elige el cultivo", "SITIO", "Elige invernadero o ensayo", If(varMonSitio.TIPO = "Ensayo", "Elige el lote", "Elige la nave"))
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoMonPickCerrar:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonCapPop, ""); Set(varMonCam, false)
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - txtMonPickBuscar:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: |-
+                    =""
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  HintText: |-
+                    ="Buscar…"
+                  HoverBorderColor: =RGBA(0, 120, 212, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =11
+            - lblMonPickVacio:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =10
+                  Text: |-
+                    =If(varMonPick = "CULTIVO", "No hay invernaderos activos. Créalos en Configuración.", "Sin opciones. Revisa Configuración.")
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: =CountRows(galMonPick.AllItems) = 0
+            - galMonPick:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =1
+                  Items: |-
+                    =Filter(
+                        Switch(varMonPick,
+                            "CULTIVO", ForAll(Sort(Distinct(Filter(colMonSitios, ACTIVO), CULTIVO), Value) As c,
+                                {K: 0, T: c.Value, S: CountRows(Filter(colMonSitios, ACTIVO && CULTIVO = c.Value)) & " invernaderos / ensayos", On: c.Value = varMonCultivo}),
+                            "SITIO", ForAll(Filter(colMonSitios, ACTIVO && CULTIVO = varMonCultivo) As s,
+                                {K: s.ID, T: s.Title, S: s.TIPO & " · " & CountRows(Filter(colMonNaves, ACTIVO && SITIO_ID = s.ID)) & If(s.TIPO = "Ensayo", " lotes", " naves"), On: s.ID = varMonSitio.ID}),
+                            ForAll(Filter(colMonNaves, ACTIVO && SITIO_ID = varMonSitio.ID) As n,
+                                {K: n.ID, T: n.Title, S: n.HILERAS & " hileras × " & n.PLANTAS & " plantas", On: n.ID = varMonNave.ID})
+                        ),
+                        IsBlank(txtMonPickBuscar.Text) || txtMonPickBuscar.Text in T
+                    )
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =56
+                Children:
+                  - lblMonPickT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =11
+                        Text: =ThisItem.T
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 60
+                        X: =14
+                        Y: =6
+                  - lblMonPickS:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Font: =Font.'Segoe UI'
+                        Height: =18
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: =ThisItem.S
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 60
+                        X: =14
+                        Y: =28
+                  - btnMonPickSel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =If(ThisItem.On, RGBA(22, 101, 52, 1), ColorValue(nfCol.Line))
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =ColorValue(nfCol.Ink)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(ThisItem.On, RGBA(22, 101, 52, 0.08), RGBA(0, 0, 0, 0))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight - 6
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(22, 101, 52, 0.05)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Switch(varMonPick,
+                              "CULTIVO",
+                                  Set(varMonCultivo, ThisItem.T);
+                                  ClearCollect(colMonPlagasCult, Sort(Filter(colMonPlagas, ACTIVO && (IsBlank(CULTIVOS) || CULTIVOS = "," || ("," & varMonCultivo & ",") in CULTIVOS)), ORDEN));
+                                  Set(varMonVer, Blank());
+                                  If(varMonSitio.CULTIVO <> ThisItem.T, Set(varMonSitio, Blank()); Set(varMonNave, Blank()); Clear(colMonCeldas); Clear(colMonPlantas));
+                                  Reset(txtMonPickBuscar);
+                                  Set(varMonPick, "SITIO"),
+                              "SITIO",
+                                  Set(varMonSitio, LookUp(colMonSitios, ID = ThisItem.K));
+                                  If(varMonNave.SITIO_ID <> ThisItem.K, Set(varMonNave, Blank()); Clear(colMonCeldas); Clear(colMonPlantas));
+                                  Reset(txtMonPickBuscar);
+                                  If(CountRows(Filter(colMonNaves, ACTIVO && SITIO_ID = ThisItem.K)) = 1,
+                                      Set(varMonNave, LookUp(colMonNaves, ACTIVO && SITIO_ID = ThisItem.K));
+                                      Set(varMonPag, 0);
+                                      Set(varMonCapPop, "");
+                                      Select(btnMonCargarSemana),
+                                      Set(varMonPick, "NAVE")
+                                  ),
+                              Set(varMonNave, LookUp(colMonNaves, ID = ThisItem.K));
+                              Set(varMonPag, 0);
+                              Set(varMonCapPop, "");
+                              Select(btnMonCargarSemana)
+                          )
+                        PressedColor: =ColorValue(nfCol.Ink)
+                        PressedFill: =RGBA(22, 101, 52, 0.12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          =""
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =3
+                  - icoMonPickOk:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(22, 101, 52, 1)
+                        Height: =32
+                        HoverColor: =RGBA(22, 101, 52, 1)
+                        HoverFill: =RGBA(0, 0, 0, 0)
+                        Icon: =Icon.Check
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Switch(varMonPick,
+                              "CULTIVO",
+                                  Set(varMonCultivo, ThisItem.T);
+                                  ClearCollect(colMonPlagasCult, Sort(Filter(colMonPlagas, ACTIVO && (IsBlank(CULTIVOS) || CULTIVOS = "," || ("," & varMonCultivo & ",") in CULTIVOS)), ORDEN));
+                                  Set(varMonVer, Blank());
+                                  If(varMonSitio.CULTIVO <> ThisItem.T, Set(varMonSitio, Blank()); Set(varMonNave, Blank()); Clear(colMonCeldas); Clear(colMonPlantas));
+                                  Reset(txtMonPickBuscar);
+                                  Set(varMonPick, "SITIO"),
+                              "SITIO",
+                                  Set(varMonSitio, LookUp(colMonSitios, ID = ThisItem.K));
+                                  If(varMonNave.SITIO_ID <> ThisItem.K, Set(varMonNave, Blank()); Clear(colMonCeldas); Clear(colMonPlantas));
+                                  Reset(txtMonPickBuscar);
+                                  If(CountRows(Filter(colMonNaves, ACTIVO && SITIO_ID = ThisItem.K)) = 1,
+                                      Set(varMonNave, LookUp(colMonNaves, ACTIVO && SITIO_ID = ThisItem.K));
+                                      Set(varMonPag, 0);
+                                      Set(varMonCapPop, "");
+                                      Select(btnMonCargarSemana),
+                                      Set(varMonPick, "NAVE")
+                                  ),
+                              Set(varMonNave, LookUp(colMonNaves, ID = ThisItem.K));
+                              Set(varMonPag, 0);
+                              Set(varMonCapPop, "");
+                              Select(btnMonCargarSemana)
+                          )
+                        PaddingBottom: =6
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        PaddingTop: =6
+                        Visible: =ThisItem.On
+                        Width: =32
+                        X: =Parent.TemplateWidth - 44
+                        Y: =12
+      - cntMonLey:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(Parent.Height - 16, 560)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutOverflowY: =LayoutOverflow.Hide
+            PaddingBottom: =14
+            PaddingLeft: =14
+            PaddingRight: =14
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Visible: |-
+              =varMonCapPop = "LEY"
+            Width: =Min(Parent.Width - 16, 520)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(8, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntMonLeyHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblMonLeyTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          ="Color del mapa"
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoMonLeyCerrar:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonCapPop, ""); Set(varMonCam, false)
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - lblMonLeyVerCap:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="COLOREAR POR"
+                  VerticalAlign: =VerticalAlign.Middle
+            - galMonLeyVer:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =160
+                  Items: |-
+                    =ForAll(Sequence(CountRows(colMonPlagasCult) + 1, 0) As s,
+                        If(s.Value = 0,
+                            {ID: 0, T: "Todas (nivel máximo)", C: "#0F172A"},
+                            With({x: Index(colMonPlagasCult, s.Value)}, {ID: x.ID, T: x.Title, C: Coalesce(x.COLOR, "#64748B")})
+                        )
+                    )
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =40
+                  WrapCount: =If(App.Width < 600, 2, 3)
+                Children:
+                  - recMonLeyVerC:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =ColorValue(ThisItem.C)
+                        Height: =Parent.TemplateHeight - 24
+                        Width: =6
+                        X: =8
+                        Y: =12
+                  - lblMonLeyVerT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(Coalesce(varMonVer.ID, 0) = ThisItem.ID, FontWeight.Bold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight - 8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: =ThisItem.T
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 28
+                        X: =20
+                        Y: =4
+                  - btnMonLeyVerSel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =If(Coalesce(varMonVer.ID, 0) = ThisItem.ID, RGBA(22, 101, 52, 1), ColorValue(nfCol.Line))
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =ColorValue(nfCol.Ink)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(Coalesce(varMonVer.ID, 0) = ThisItem.ID, RGBA(22, 101, 52, 0.08), RGBA(0, 0, 0, 0))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight - 6
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(22, 101, 52, 0.05)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =If(ThisItem.ID = 0, Set(varMonVer, Blank()), Set(varMonVer, LookUp(colMonPlagasCult, ID = ThisItem.ID))); Select(btnMonPintar)
+                        PressedColor: =ColorValue(nfCol.Ink)
+                        PressedFill: =RGBA(22, 101, 52, 0.12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          =""
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =3
+            - lblMonLeyNivCap:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="NIVELES" & If(IsBlank(varMonVer.ID), "", " · " & varMonVer.Title)
+                  VerticalAlign: =VerticalAlign.Middle
+            - galMonLeyNiv:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =216
+                  Items: |-
+                    =Table({L: -1, T: "Sin evaluar en el periodo"}, {L: 0, T: "Sin presencia (0)"}, {L: 1, T: If(IsBlank(varMonVer.ID), "Baja", varMonVer.METODO = "CONTEO", "Baja · menos de " & varMonVer.UMBRAL / 2 & " individuos", varMonVer.METODO = "ESCALA", "Baja · grado 1 a " & Max(1, RoundDown(varMonVer.ESCALA * 0.2, 0)) & " de " & varMonVer.ESCALA, "—")}, {L: 2, T: If(IsBlank(varMonVer.ID), "Media", varMonVer.METODO = "CONTEO", "Media · menos de " & varMonVer.UMBRAL & " individuos", varMonVer.METODO = "ESCALA", "Media · grado hasta " & RoundDown(varMonVer.ESCALA * 0.4, 0), "—")}, {L: 3, T: If(IsBlank(varMonVer.ID), "Alta (sobre umbral)", varMonVer.METODO = "CONTEO", "Alta · " & varMonVer.UMBRAL & " o más individuos (umbral)", varMonVer.METODO = "ESCALA", "Alta · grado hasta " & RoundDown(varMonVer.ESCALA * 0.7, 0), "—")}, {L: 4, T: If(IsBlank(varMonVer.ID), "Muy alta", varMonVer.METODO = "CONTEO", "Muy alta · " & varMonVer.UMBRAL * 2 & " o más individuos", varMonVer.METODO = "ESCALA", "Muy alta · grado mayor a " & RoundDown(varMonVer.ESCALA * 0.7, 0), "Presente")})
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =36
+                Children:
+                  - btnMonLeyNivC:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        DisplayMode: =DisplayMode.View
+                        Fill: |-
+                          =ColorValue(Switch(ThisItem.L, -1, "#F1F5F9", 0, "#D1FAE5", 1, "#FEF08A", 2, "#FBBF24", 3, "#F97316", "#B91C1C"))
+                        Height: =24
+                        HoverFill: |-
+                          =ColorValue(Switch(ThisItem.L, -1, "#F1F5F9", 0, "#D1FAE5", 1, "#FEF08A", 2, "#FBBF24", 3, "#F97316", "#B91C1C"))
+                        PressedFill: |-
+                          =ColorValue(Switch(ThisItem.L, -1, "#F1F5F9", 0, "#D1FAE5", 1, "#FEF08A", 2, "#FBBF24", 3, "#F97316", "#B91C1C"))
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Text: |-
+                          =""
+                        Width: =24
+                        X: =8
+                        Y: =6
+                  - lblMonLeyNivT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        Height: =28
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =10
+                        Text: =ThisItem.T
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 50
+                        X: =42
+                        Y: =4
+            - lblMonLeyNota:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =34
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="Borde azul = guardada en el equipo, falta enviar · ▪ = tiene foto · gris = sin evaluar."
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =true
+      - cntMonPlanta:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(Parent.Height - 16, 820)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutOverflowY: =LayoutOverflow.Hide
+            PaddingBottom: =14
+            PaddingLeft: =14
+            PaddingRight: =14
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Visible: |-
+              =varMonCapPop = "PLANTA"
+            Width: =Min(Parent.Width - 16, 560)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(8, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntMonPHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =44
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - cntMonPHeadTxt:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblMonPTit:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =24
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =14
+                              Text: |-
+                                ="Hilera " & varMonH & " · Planta " & varMonP
+                              VerticalAlign: =VerticalAlign.Middle
+                        - lblMonPSub:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =varMonNave.Title & " · " & If(IsBlank(varMonEvAct), "primera evaluación del periodo", "ya evaluada: se actualiza")
+                              VerticalAlign: =VerticalAlign.Middle
+                  - icoMonPCerrar:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonCapPop, ""); Set(varMonCam, false)
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - galMonPEst:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =34
+                  Items: |-
+                    =Table({Cod: "Todas", Txt: "Planta completa"}, {Cod: "Alto", Txt: "Alto"}, {Cod: "Medio", Txt: "Medio"}, {Cod: "Bajo", Txt: "Bajo"})
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Self.Width / 4
+                Children:
+                  - btnMonPEst:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =If(varMonEstSel = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(varMonEstSel = ThisItem.Cod, RGBA(20, 83, 45, 1), RGBA(255, 255, 255, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(varMonEstSel = ThisItem.Cod, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight - 4
+                        HoverColor: =If(varMonEstSel = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(20, 83, 45, 1))
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Set(varMonEstSel, ThisItem.Cod)
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: =ThisItem.Txt
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =2
+            - btnMonPCero:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(134, 239, 172, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =RGBA(20, 83, 45, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(240, 253, 244, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =34
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =UpdateIf(colMonDraft, true, {V: 0})
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="✔  Sin plagas ni enfermedades (todo en 0)"
+            - galMonPV:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =1
+                  Items: |-
+                    =Sort(Filter(colMonDraft, varMonEstSel = "Todas" || Est = varMonEstSel || Est = "Todos"), Ord)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =78
+                  Visible: |-
+                    =!varMonCam
+                Children:
+                  - recMonPVCol:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =ColorValue(ThisItem.Col)
+                        Height: =Parent.TemplateHeight - 16
+                        Width: =5
+                        X: =0
+                        Y: =8
+                  - lblMonPVNom:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =11
+                        Text: =ThisItem.Nom
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 24
+                        X: =12
+                        Y: =2
+                  - lblMonPVSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Font: =Font.'Segoe UI'
+                        Height: =18
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =8
+                        Text: |-
+                          =Switch(ThisItem.Met, "CONTEO", "Conteo · umbral " & ThisItem.Umb & " individuos", "ESCALA", "Severidad 0–" & ThisItem.Esc & " · umbral " & ThisItem.Umb, "Presencia sí / no") & " · " & ThisItem.Tipo & If(ThisItem.Est <> "Todos", " · estrato " & Lower(ThisItem.Est), "")
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 24
+                        X: =12
+                        Y: =22
+                  - btnMonPVMenos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =RGBA(20, 83, 45, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        HoverColor: =RGBA(20, 83, 45, 1)
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Patch(colMonDraft, LookUp(colMonDraft, PID = ThisItem.PID), {V: Max(0, ThisItem.V - 1)})
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: |-
+                          ="−"
+                        Visible: |-
+                          =ThisItem.Met = "CONTEO"
+                        Width: =44
+                        X: =12
+                        Y: =42
+                  - txtMonPVNum:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderThickness: =1
+                        Color: =ColorValue(nfCol.Ink)
+                        Default: =Text(ThisItem.V)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                        Font: =Font.'Segoe UI'
+                        Format: =TextFormat.Number
+                        Height: =30
+                        HoverBorderColor: =RGBA(0, 120, 212, 1)
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnChange: |-
+                          =Patch(colMonDraft, LookUp(colMonDraft, PID = ThisItem.PID), {V: Max(0, RoundDown(Value(Self.Text), 0))})
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =11
+                        Visible: |-
+                          =ThisItem.Met = "CONTEO"
+                        Width: =70
+                        X: =60
+                        Y: =42
+                  - btnMonPVMas:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =RGBA(20, 83, 45, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        HoverColor: =RGBA(20, 83, 45, 1)
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Patch(colMonDraft, LookUp(colMonDraft, PID = ThisItem.PID), {V: ThisItem.V + 1})
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: |-
+                          ="+"
+                        Visible: |-
+                          =ThisItem.Met = "CONTEO"
+                        Width: =44
+                        X: =134
+                        Y: =42
+                  - galMonPVEsc:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Height: =30
+                        Items: |-
+                          =ForAll(Sequence(ThisItem.Esc + 1, 0) As s, {Val: s.Value, PID: ThisItem.PID, Cur: ThisItem.V})
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =36
+                        Visible: |-
+                          =ThisItem.Met = "ESCALA"
+                        Width: =Parent.TemplateWidth - 16
+                        X: =12
+                        Y: =42
+                      Children:
+                        - btnMonPVEsc:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(203, 213, 225, 1)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =If(ThisItem.Cur = ThisItem.Val, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                              DisabledColor: =RGBA(148, 163, 184, 1)
+                              DisabledFill: =RGBA(229, 231, 235, 1)
+                              Fill: =If(ThisItem.Cur = ThisItem.Val, If(ThisItem.Val = 0, RGBA(22, 101, 52, 1), RGBA(180, 83, 9, 1)), RGBA(255, 255, 255, 1))
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Parent.TemplateHeight
+                              HoverColor: =If(ThisItem.Cur = ThisItem.Val, RGBA(255, 255, 255, 1), RGBA(20, 83, 45, 1))
+                              HoverFill: =RGBA(240, 253, 244, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Patch(colMonDraft, LookUp(colMonDraft, PID = ThisItem.PID), {V: ThisItem.Val})
+                              PressedColor: =RGBA(20, 83, 45, 1)
+                              PressedFill: =RGBA(240, 253, 244, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: =Text(ThisItem.Val)
+                              Width: =Parent.TemplateWidth - 4
+                              X: =0
+                              Y: =0
+                  - btnMonPVNo:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =If(ThisItem.V = 0, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(ThisItem.V = 0, RGBA(22, 101, 52, 1), RGBA(255, 255, 255, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        HoverColor: =If(ThisItem.V = 0, RGBA(255, 255, 255, 1), RGBA(20, 83, 45, 1))
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Patch(colMonDraft, LookUp(colMonDraft, PID = ThisItem.PID), {V: 0})
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="No"
+                        Visible: |-
+                          =ThisItem.Met = "PRESENCIA"
+                        Width: =72
+                        X: =12
+                        Y: =42
+                  - btnMonPVSi:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =If(ThisItem.V > 0, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(ThisItem.V > 0, RGBA(185, 28, 28, 1), RGBA(255, 255, 255, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        HoverColor: =If(ThisItem.V > 0, RGBA(255, 255, 255, 1), RGBA(20, 83, 45, 1))
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Patch(colMonDraft, LookUp(colMonDraft, PID = ThisItem.PID), {V: 1})
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Sí"
+                        Visible: |-
+                          =ThisItem.Met = "PRESENCIA"
+                        Width: =72
+                        X: =88
+                        Y: =42
+                  - recMonPVSep:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =RGBA(241, 245, 249, 1)
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+            - lblMonPComCap:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="COMENTARIO"
+                  VerticalAlign: =VerticalAlign.Middle
+            - txtMonPCom:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: =varMonComent
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =54
+                  HintText: |-
+                    ="Observaciones de esta planta…"
+                  HoverBorderColor: =RGBA(0, 120, 212, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Mode: =TextMode.MultiLine
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =10
+            - cntMonPFotAcc:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =38
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblMonPFotCap:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          ="FOTOS · " & CountRows(colMonDraftFot) & " nuevas" & If(Coalesce(varMonEvAct.NFOT, 0) > 0, " · " & varMonEvAct.NFOT & " guardadas", "")
+                        VerticalAlign: =VerticalAlign.Middle
+                  - btnMonPCam:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =RGBA(20, 83, 45, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: =RGBA(20, 83, 45, 1)
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonCam, !varMonCam)
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          =If(varMonCam, "Cerrar cámara", "📷  Tomar foto")
+                        Width: =130
+            - lblMonPCamAyuda:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(20, 83, 45, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="Toca la imagen de la cámara para tomar cada foto (puedes tomar varias)."
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: =varMonCam
+            - galMonPFot:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =72
+                  Items: =colMonDraftFot
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =78
+                  Visible: =CountRows(colMonDraftFot) > 0
+                Children:
+                  - imgMonPFot:
+                      Control: Image@2.2.3
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line)
+                        BorderThickness: =1
+                        Height: =Parent.TemplateHeight
+                        Image: =ThisItem.F
+                        ImagePosition: =ImagePosition.Fill
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =0
+                  - icoMonPFotQuitar:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =RGBA(15, 23, 42, 0.6)
+                        Height: =24
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(185, 28, 28, 1)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =RemoveIf(colMonDraftFot, N = ThisItem.N)
+                        PaddingBottom: =4
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =4
+                        Width: =24
+                        X: =Parent.TemplateWidth - 30
+                        Y: =2
+            - cntMonPBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =42
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - btnMonPGuardarSig:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =RGBA(20, 83, 45, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        HoverColor: =RGBA(20, 83, 45, 1)
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonSig, true); Select(btnMonGuardarPlanta)
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Guardar y siguiente"
+                  - btnMonPGuardar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =RGBA(22, 101, 52, 1)
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(20, 83, 45, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonSig, false); Select(btnMonGuardarPlanta)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(20, 83, 45, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Guardar"
+      - cntMonDet:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(Parent.Height - 16, 760)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutOverflowY: =LayoutOverflow.Hide
+            PaddingBottom: =14
+            PaddingLeft: =14
+            PaddingRight: =14
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Visible: |-
+              =varMonCapPop = "DET"
+            Width: =Min(Parent.Width - 16, 540)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(8, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntMonDetHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =44
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - cntMonDetHeadTxt:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblMonDetTit:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =24
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =14
+                              Text: |-
+                                ="Hilera " & varMonH & " · Planta " & varMonP
+                              VerticalAlign: =VerticalAlign.Middle
+                        - lblMonDetSub:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =varMonNave.Title & " · " & varMonSitio.Title
+                              VerticalAlign: =VerticalAlign.Middle
+                  - icoMonDetCerrar:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varMonCapPop, ""); Set(varMonCam, false)
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - htmlMonDetVal:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =170
+                  HtmlText: |-
+                    =If(IsBlank(varMonDet),
+                        "<div style='font-family:Segoe UI,Arial;color:#64748B;font-size:13px;padding:8px 0'>Esta planta no se evaluó en el periodo elegido.</div>",
+                        "<div style='font-family:Segoe UI,Arial;font-size:13px'>" &
+                        "<div style='color:#64748B;font-size:12px;margin-bottom:6px'>Monitoreo del " & Text(varMonDet.FECHA, "dd/mm/yyyy") & " · " & varMonDet.USUARIO & If(varMonDet.PEND, " · <b>pendiente de enviar</b>", "") & "</div>" &
+                        If(IsBlank(varMonDet.VALORES),
+                            "<span style='background:#DCFCE7;color:#166534;padding:3px 8px;border-radius:10px;font-weight:600'>Sin plagas ni enfermedades</span>",
+                            Concat(Filter(colMonPlagasCult, ("|" & ID & "=") in varMonDet.VALORES) As x,
+                                With({v: With({_t: "|" & x.ID & "=", _s: Coalesce(varMonDet.VALORES, "")}, If(_t in _s, Value(First(Split(Last(Split(_s, _t)).Value, "|")).Value), 0))},
+                                With({L: If(v <= 0, 0, x.METODO = "PRESENCIA", 4, x.METODO = "ESCALA", With({_q: v / Max(1, x.ESCALA)}, If(_q <= 0.2, 1, _q <= 0.4, 2, _q <= 0.7, 3, 4)), With({_q: v / Max(1, x.UMBRAL)}, If(_q < 0.5, 1, _q < 1, 2, _q < 2, 3, 4)))},
+                                    "<div style='display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #F1F5F9'>" &
+                                    "<span><span style='display:inline-block;width:9px;height:9px;border-radius:2px;background:" & x.COLOR & ";margin-right:6px'></span>" & x.Title & "</span>" &
+                                    "<span><b>" & Switch(x.METODO, "CONTEO", v & " ind.", "ESCALA", "grado " & v & "/" & x.ESCALA, "presente") & "</b> " &
+                                    "<span style='background:" & Switch(L, -1, "#F1F5F9", 0, "#D1FAE5", 1, "#FEF08A", 2, "#FBBF24", 3, "#F97316", "#B91C1C") & ";color:" & If(L >= 3, "#FFFFFF", "#0F172A") & ";padding:2px 7px;border-radius:9px;font-size:11px'>" &
+                                    Switch(L, 1, "Baja", 2, "Media", 3, "Alta", "Muy alta") & "</span></span></div>"
+                                ))
+                            )
+                        ) &
+                        If(IsBlank(varMonDet.COMENT), "", "<div style='margin-top:8px;color:#64748B;font-size:11px;font-weight:600'>COMENTARIO</div><div>" & varMonDet.COMENT & "</div>") &
+                        "</div>"
+                    )
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10
+            - lblMonDetFotCap:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="FOTOGRAFÍAS (" & CountRows(colMonDetFotos) & ")" & If(CountRows(colMonDetFotos) > 0, " · toca para ampliar", "")
+                  VerticalAlign: =VerticalAlign.Middle
+            - lblMonDetSinFot:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="Sin fotos de esta planta."
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: =CountRows(colMonDetFotos) = 0
+            - galMonDetFot:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =96
+                  Items: =colMonDetFotos
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =96
+                  Visible: =CountRows(colMonDetFotos) > 0
+                Children:
+                  - imgMonDetFot:
+                      Control: Image@2.2.3
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line)
+                        BorderThickness: =1
+                        Height: =Parent.TemplateHeight - 18
+                        Image: =ThisItem.Thumbnail.Large
+                        ImagePosition: =ImagePosition.Fill
+                        OnSelect: |-
+                          =Set(varMonVisorImg, ThisItem.Thumbnail.Large); Set(varMonVisor, true)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =0
+                  - lblMonDetFotF:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =ColorValue(nfCol.Muted)
+                        Font: =Font.'Segoe UI'
+                        Height: =18
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =8
+                        Text: |-
+                          =Text(ThisItem.FECHA_FOTO, "dd/mm")
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =Parent.TemplateHeight - 18
+            - lblMonDetHistCap:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: |-
+                    ="HISTORIAL DE LA PLANTA · 8 SEMANAS"
+                  VerticalAlign: =VerticalAlign.Middle
+            - galMonDetHist:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =1
+                  Items: =colMonDetHist
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =30
+                Children:
+                  - lblMonDetHistS:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          ="S" & ThisItem.SEMANA & " · " & Text(ThisItem.FECHA, "dd/mm")
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =86
+                        X: =4
+                        Y: =4
+                  - lblMonDetHistT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          =If(IsBlank(ThisItem.VALORES), "Sin presencia",
+                              Concat(Filter(colMonPlagasCult, ("|" & ID & "=") in ThisItem.VALORES) As x, x.Title & " (" & With({_t: "|" & x.ID & "=", _s: Coalesce(ThisItem.VALORES, "")}, If(_t in _s, Value(First(Split(Last(Split(_s, _t)).Value, "|")).Value), 0)) & ")", ", ")
+                          )
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 96
+                        X: =92
+                        Y: =4
+                  - recMonDetHistSep:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =RGBA(241, 245, 249, 1)
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+            - btnMonDetEditar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =0
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(22, 101, 52, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(20, 83, 45, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varMonTab, "MAPA");
+                    Set(varMonCelI, LookUp(colMonCeldas, H = varMonH && P = varMonP && R > 0 && C > 0).I);
+                    Select(btnMonAbrir)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(20, 83, 45, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =If(IsBlank(varMonDet), "Registrar monitoreo", "Editar monitoreo")
+                  Visible: |-
+                    =varMonRol <> "Visualizador"
+      - cntMonVisor:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0.92)
+            Height: =Parent.Height
+            Visible: =varMonVisor
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+          Children:
+            - imgMonVisor:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.Height - 60
+                  Image: =varMonVisorImg
+                  ImagePosition: =ImagePosition.Fit
+                  OnSelect: =Set(varMonVisor, false)
+                  Width: =Parent.Width - 16
+                  X: =8
+                  Y: =52
+            - icoMonVisorCerrar:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(255, 255, 255, 0.15)
+                  Icon: =Icon.Cancel
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: =Set(varMonVisor, false)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =40
+                  X: =Parent.Width - 52
+                  Y: =8
