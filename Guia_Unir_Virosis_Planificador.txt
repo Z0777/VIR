@@ -1,0 +1,247 @@
+UNIR EL MÓDULO DE VIROSIS A LA APP PLAGICIDAS / PLANIFICADOR
+Una sola aplicación, un solo enlace, un solo grupo de acceso.
+=====================================================================================================
+
+CÓMO QUEDA
+  • Virosis entra como una PANTALLA más (scrVirosis), con su propio diseño, menú y configuración.
+  • En el menú verde del Planificador aparece un botón "Virosis".
+  • En el menú de Virosis aparece "⬅ Planificador" para regresar.
+  • Opcional: un enlace directo que abre la app en Virosis (para quien solo usa Virosis).
+  • No se toca Programación, Costos, Análisis, Aplicaciones ni el módulo de Monitoreo.
+
+POR QUÉ COMO PANTALLA Y NO COMO SECCIÓN DENTRO DE scrPlanificador
+  • Se copia tal como ya funciona: no hay que rehacer ni un control.
+  • Su carga (OnVisible) solo corre cuando alguien entra a Virosis, así que el Planificador no se
+    vuelve más pesado ni más lento al abrir.
+  • Todo lo de Virosis usa el prefijo Vir (controles, variables, colecciones, listas VIR_ y flujos VIR_).
+    Revisé el código del Planificador: no tiene ningún nombre con "Vir", así que no hay choques.
+  • Virosis NO usa App.OnStart (todo se inicia en scrVirosis.OnVisible), así que no hay que mezclar
+    el OnStart de las dos apps.
+
+DIFERENCIA CON EL TIPO "Virus" DEL MONITOREO
+  El Monitoreo marca presencia de virus planta por planta dentro de naves y lotes.
+  Virosis es el registro por plot en ensayos, con síntomas, fotos, ciclos y exportación a Excel.
+  Son dos registros distintos y pueden convivir.
+
+
+=====================================================================================================
+ANTES DE EMPEZAR
+=====================================================================================================
+  [ ] Guarda una versión de las DOS apps (Archivo → Guardar). Si algo sale mal, se restaura desde
+      Detalles → Versiones.
+  [ ] Abre las dos apps en Power Apps Studio, en el MISMO navegador y con la MISMA cuenta
+      (dos pestañas). Copiar y pegar entre apps solo funciona así.
+
+
+=====================================================================================================
+PASO 1 · AGREGAR LOS DATOS DE VIROSIS A LA APP PLANIFICADOR   (antes de pegar la pantalla)
+=====================================================================================================
+  En la app Planificador → Datos → Agregar datos → SharePoint → el sitio donde están las VIR_:
+    Listas      : VIR_CICLOS, VIR_ENSAYOS, VIR_CATALOGO, VIR_PLOTS, VIR_REGISTROS
+    Bibliotecas : VIR_FOTOS
+  (VIR_EXPORT no se agrega: solo la usa el flujo.)
+
+  Revisa que no aparezca ninguna duplicada (por ejemplo VIR_REGISTROS_1). Si aparece, quítala.
+
+  Si al agregarlas no ves esos nombres, primero agrega el sitio correcto (puede ser un sitio
+  distinto al de MONITOREO; una app puede usar listas de varios sitios).
+
+
+=====================================================================================================
+PASO 2 · AGREGAR LOS FLUJOS DE VIROSIS
+=====================================================================================================
+  En la app Planificador → panel Power Automate (ícono de flujo) → Agregar flujo:
+    VIR_SubirFoto
+    VIR_ExportarExcel
+  Son los mismos flujos que ya usa la app de Virosis; no se crean de nuevo ni se modifican.
+
+
+=====================================================================================================
+PASO 3 · CONFIGURACIÓN DE LA APP PLANIFICADOR
+=====================================================================================================
+  Configuración → General → "Límite de filas de datos": 2000
+    (Virosis lo necesita para avisar cuando el periodo tiene más de 2000 registros.
+     Al Planificador no le afecta negativamente: solo trae registros completos donde antes podía cortarse.)
+  Configuración → Pantalla: déjala como está. Virosis calcula sus medidas con scrVirosis.Width,
+    así que funciona con "Escalar para ajustar" activado o desactivado.
+
+
+=====================================================================================================
+PASO 4 · COPIAR LA PANTALLA scrVirosis
+=====================================================================================================
+  1) En la app de VIROSIS → vista de árbol → … junto a scrVirosis → Copiar.
+  2) En la app PLANIFICADOR → vista de árbol → selecciona cualquier pantalla (scrPlanificador)
+     → Ctrl+V  (o … → Pegar).
+  3) Aparece scrVirosis debajo de scrPlanificador, con todos sus controles.
+
+  Revisión inmediata:
+  • El nombre debe ser exactamente scrVirosis (si quedó scrVirosis_1, renómbrala).
+  • Ningún control debe terminar en "_1". Si alguno sí, quedó un control viejo con ese nombre:
+    bórralo y quita el "_1" al nuevo.
+  • Revisa el ícono de errores (arriba a la derecha de Studio). Si hay errores de VIR_…, faltó el Paso 1;
+    si son de VIR_SubirFoto o VIR_ExportarExcel, faltó el Paso 2. Después de agregar lo que faltaba,
+    los errores desaparecen solos.
+  • Los 4 contenedores de ventanas (cntVirOvEspera, cntVirOvVisor, cntVirOvPick, cntVirOvPopup)
+    deben seguir ARRIBA en el árbol y los 5 botones auxiliares (btnVirCargar, btnVirAplicar,
+    btnVirNuevo, btnVirProcQR, btnVirExportar) ABAJO. El pegado respeta el orden, pero confírmalo.
+
+  App.StartScreen no cambia: la app sigue abriendo en scrPlanificador.
+
+
+=====================================================================================================
+PASO 5 · BOTÓN "Virosis" EN EL MENÚ DEL PLANIFICADOR   (control nuevo)
+=====================================================================================================
+  Control   : btnVirosis
+  Tipo      : Botón (mismo estilo que btnMonitoreo y los demás botones del menú)
+  Ubicación : scrPlanificador > cntRoot > cntMenu
+
+  Cómo agregarlo:
+  1) Abre Bloque_btnVirosis.txt → selecciona todo → copiar.
+  2) En el árbol selecciona btnMonitoreo (dentro de cntMenu) → Ctrl+V.
+  3) Debe quedar dentro de cntMenu. Para cambiarlo de lugar en el menú:
+     clic derecho → Reordenar → Subir / Bajar.
+
+  Lo que hace (OnSelect), en tu sintaxis:
+
+Set(varPanelAbierto; false);;
+Set(varMonPop; "");;
+Navigate(scrVirosis; ScreenTransition.None)
+
+  (Cierra cualquier panel abierto del Planificador antes de cambiar de pantalla, para que al regresar
+   no aparezca un popup abierto.)
+
+
+=====================================================================================================
+PASO 6 · REGRESAR AL PLANIFICADOR DESDE VIROSIS   (2 propiedades que cambian)
+=====================================================================================================
+  Se agrega una opción "⬅ Planificador" al menú propio de Virosis. Así el menú sigue funcionando
+  igual en teléfono (barra arriba) y en tableta/PC (columna izquierda).
+
+  -----------------------------------------------------------------------------------
+  Control   : galVirMenu
+  Tipo      : Galería vertical
+  Ubicación : scrVirosis > cntVirRoot > cntVirMenu
+  Propiedad : Items
+  Fórmula completa:
+
+Filter(
+    Table({K: "PLAN"; T: "Planificador"; I: "⬅"};
+          {K: "DASH"; T: "Dashboard"; I: "📊"};
+          {K: "CAPT"; T: "Captura"; I: "📝"};
+          {K: "CONF"; T: "Configuración"; I: "⚙"});
+    K <> "CONF" Or varVirEsAdmin)
+
+  -----------------------------------------------------------------------------------
+  Control   : galVirMenu
+  Propiedad : Height
+  Fórmula completa:
+
+If(scrVirosis.Width < 700; 44; 194)
+
+  (Una fila más en tableta/PC: 4 × 44 + margen.)
+
+  -----------------------------------------------------------------------------------
+  Control   : btnVirMenuItem
+  Tipo      : Botón
+  Ubicación : scrVirosis > cntVirRoot > cntVirMenu > galVirMenu (plantilla)
+  Propiedad : OnSelect
+  Fórmula completa:
+
+If(ThisItem.K = "PLAN";
+    Set(varVirPopup; "");;
+    Set(varVirPick; false);;
+    Set(varVirVisor; "");;
+    Set(varVirCam; false);;
+    Navigate(scrPlanificador; ScreenTransition.None);
+    Set(varVirVista; ThisItem.K)
+)
+
+  (Antes de salir cierra ventanas, selector, visor y cámara de Virosis.
+   El resto de propiedades de btnVirMenuItem está correcto y no cambia: "Planificador" nunca se
+   resalta porque varVirVista nunca vale "PLAN".)
+
+  Todos los demás controles de scrVirosis quedan igual.
+
+
+=====================================================================================================
+PASO 7 (OPCIONAL) · ENLACE QUE ABRE DIRECTO EN VIROSIS
+=====================================================================================================
+  Útil para quien solo registra virus: no tiene que pasar por el Planificador.
+
+  Control   : App
+  Propiedad : StartScreen
+  Fórmula completa:
+
+If(Lower(Param("modulo")) = "virosis"; scrVirosis; scrPlanificador)
+
+  Enlaces resultantes (el vínculo web está en Detalles de la app):
+    Planificador : <vínculo web de la app>
+    Virosis      : <vínculo web de la app>&modulo=virosis
+  (Si el vínculo web no trae "?", usa ?modulo=virosis en lugar de &modulo=virosis.)
+
+  Si usas el Flujo 2 de la guía de acceso (correo de bienvenida), puedes poner los dos enlaces en el correo.
+
+
+=====================================================================================================
+PASO 8 (OPCIONAL) · MISMOS ADMINISTRADORES EN VIROSIS Y MONITOREO
+=====================================================================================================
+  Hoy Virosis tiene su propia lista de administradores (Configuración de Virosis → ADMINS).
+  Si quieres que los Administradores de MON_USUARIOS también lo sean en Virosis, sin perder la lista
+  actual, agrega MON_USUARIOS como origen de datos (si aún no está) y cambia UNA línea:
+
+  Control   : scrVirosis
+  Tipo      : Pantalla
+  Propiedad : OnVisible
+  Cambio    : sustituye solo esta línea
+
+    Set(varVirEsAdmin; Len(Trim(varVirAdmins)) = 0 Or varVirCorreo in varVirAdmins);;
+
+  por esta:
+
+    Set(varVirEsAdmin; Len(Trim(varVirAdmins)) = 0 Or varVirCorreo in varVirAdmins Or !IsBlank(LookUp(MON_USUARIOS; Lower(CORREO) = varVirCorreo And ROL = "Administrador" And ACTIVO)));;
+
+  El resto de OnVisible queda igual. (También hay una línea parecida en el botón Guardar de ADMINS de la
+  configuración de Virosis; esa puede quedar como está: el cambio aplica cada vez que se entra a Virosis.)
+
+
+=====================================================================================================
+PASO 9 · ACCESO
+=====================================================================================================
+  • Con la estrategia del grupo (Guia_Acceso_Automatico.txt), quien está en el grupo ya tiene la app
+    completa, incluida Virosis: no se comparte nada más.
+  • Si las listas VIR_ están en OTRO sitio de SharePoint, repite allí el Paso 3 de esa guía
+    (agregar el grupo con permiso Editar al sitio).
+  • Los flujos VIR_SubirFoto y VIR_ExportarExcel siguen funcionando con tus conexiones, igual que hoy.
+
+
+=====================================================================================================
+PASO 10 · PRUEBAS
+=====================================================================================================
+  [ ] Al abrir la app entra en el Planificador (o en Virosis si usas el enlace con modulo=virosis).
+  [ ] Menú → Virosis: carga el dashboard del ciclo activo.
+  [ ] En Virosis: captura un registro con 2 fotos → se guardan y se ven en el detalle.
+  [ ] Exportar a Excel → llega el correo con el archivo y las fotos.
+  [ ] "⬅ Planificador" regresa; Programación, Costos, Análisis y Monitoreo funcionan igual que antes.
+  [ ] Volver a entrar a Virosis no recarga todo desde cero (usa varVirIniciado), así que es rápido.
+  [ ] En el teléfono: el menú de Virosis muestra 4 opciones en la barra superior.
+
+
+=====================================================================================================
+PASO 11 · RETIRAR LA APP DE VIROSIS ANTERIOR
+=====================================================================================================
+  Cuando todo funcione y los usuarios ya usen el enlace nuevo:
+  • NO borres las listas VIR_ ni los flujos: los usa la app unida.
+  • Comparte el enlace nuevo; luego quita los permisos de la app vieja (Compartir) y después puedes
+    eliminarla. Los datos no se pierden: están en SharePoint, no en la app.
+
+
+=====================================================================================================
+SI ALGO NO SALE
+=====================================================================================================
+  • No deja pegar la pantalla: las dos apps deben estar abiertas en el mismo navegador y con la misma
+    cuenta. Alternativa: en la app de Virosis, … en scrVirosis → "Copiar código" y en el Planificador
+    … → "Pegar código".
+  • Error en VIR_SubirFoto.Run(...) "número de argumentos": quita el flujo de la app y vuelve a agregarlo.
+  • Las fotos no se ven en la galería del detalle: VIR_FOTOS debe estar agregada como origen de datos
+    (está en "Bibliotecas", no en "Listas").
+  • La app tarda más en abrir: revisa que no hayas movido nada de scrVirosis.OnVisible a App.OnStart.

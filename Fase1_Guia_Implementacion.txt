@@ -1,0 +1,354 @@
+FASE 1 · MONITOREO DE PLAGAS Y ENFERMEDADES — CONFIGURACIÓN, SECCIÓN Y ROLES
+App: Plagicidas / Planificador (pantalla scrPlanificador)
+=====================================================================================
+
+QUÉ TRAE ESTA FASE
+  • Listas de SharePoint del módulo (flujo de una sola vez).
+  • Sección nueva "Monitoreo" (cntMon) con pestañas Mapa / Matriz / Configuración.
+  • Configuración completa: invernaderos/ensayos, naves/lotes, plagas con escala, umbral, estrato,
+    color, cultivos y columna MONITOREO, y usuarios con rol.
+  • Popups para crear y editar (sin desplegables).
+  • Roles: Administrador / Aplicador / Visualizador, leídos de MON_USUARIOS (sin correos fijos en el código).
+
+QUÉ NO SE TOCA
+  Programación (cntApp), Costos (cntCostosMain), Análisis (cntAnalisis), Aplicaciones y sus popups.
+  Solo cambian 2 propiedades de controles existentes (punto 5).
+
+ARCHIVOS DE ESTA FASE
+  Fase1_A_Flujo_CrearListas.txt    flujo de Power Automate (una vez)
+  Fase1_B_Bloque1_cntMon.txt       código para pegar: sección Monitoreo (61 controles)
+  Fase1_C_Bloque2_cntMonPop.txt    código para pegar: popups (106 controles)
+  Los bloques usan los separadores con los que Power Apps exporta (coma y punto y coma);
+  al pegarlos, Studio los convierte a tu idioma (; y ;;), igual que en la prueba del botón.
+
+
+=====================================================================================
+1. CREAR LAS LISTAS
+=====================================================================================
+  Sigue Fase1_A_Flujo_CrearListas.txt y ejecútalo una vez.
+
+
+=====================================================================================
+2. AGREGAR LOS ORÍGENES DE DATOS EN POWER APPS
+=====================================================================================
+  Datos → Agregar datos → SharePoint → (sitio) → marca:
+    MON_SITIOS, MON_NAVES, MON_PLAGAS, MON_USUARIOS
+  (MON_EVAL, MON_DET y MON_FOTOS se agregan en la Fase 2.)
+  Hazlo ANTES de pegar los bloques; si no, todas las fórmulas aparecen en rojo.
+
+
+=====================================================================================
+3. PEGAR EL BLOQUE 1 (sección cntMon)
+=====================================================================================
+  1) Abre Fase1_B_Bloque1_cntMon.txt → selecciona todo → copiar.
+  2) En la vista de árbol selecciona cntVMonitoreo (está dentro de cntRoot).
+  3) Ctrl+V (o … → Pegar).
+  4) Comprueba que cntMon quedó DENTRO de cntRoot, al mismo nivel que cntAnalisis y cntVMonitoreo.
+     Si quedó en otro lugar: clic derecho en cntMon → Cortar → selecciona cntVMonitoreo → Pegar.
+
+
+=====================================================================================
+4. PEGAR EL BLOQUE 2 (popups cntMonPop)
+=====================================================================================
+  1) Abre Fase1_C_Bloque2_cntMonPop.txt → selecciona todo → copiar.
+  2) En la vista de árbol selecciona la pantalla scrPlanificador (la raíz, no un contenedor).
+  3) Ctrl+V.
+  4) cntMonPop debe quedar a nivel de pantalla y ARRIBA de todo en el árbol (al frente).
+     Si quedó debajo de cntRoot: clic derecho → Reordenar → Traer al frente.
+
+  Si al pegar algún control aparece con "_1" al final del nombre, ya existía uno con ese nombre
+  (por ejemplo de una prueba anterior): borra el viejo y renombra el nuevo quitando "_1".
+
+
+=====================================================================================
+5. CAMBIOS EN CONTROLES EXISTENTES (los únicos)
+=====================================================================================
+  Control   : btnMonitoreo
+  Tipo      : Botón
+  Ubicación : scrPlanificador > cntRoot > cntMenu
+  Propiedad : OnSelect
+  Fórmula completa:
+
+Set(varSeccionActiva; "Monitoreo");;
+Set(varCultivoMon; Blank());;
+Set(varPopupMon; "");;
+Clear(colMon);;
+Set(varMonPop; "");;
+Select(btnMonCargarConf)
+
+  (Se conservan las 4 líneas originales para que el contenedor anterior no marque errores.)
+
+  -----------------------------------------------------------------------------------
+  Control   : cntVMonitoreo
+  Tipo      : Contenedor
+  Ubicación : scrPlanificador > cntRoot
+  Propiedad : Visible
+  Fórmula   : false
+  (Es la plantilla anterior. Queda oculta; se puede borrar cuando la Fase 2 esté funcionando.)
+
+
+=====================================================================================
+6. ESTRUCTURA DE LO QUE SE PEGA (nombre [tipo] ← función)
+=====================================================================================
+  Bloque 1 se ubica en  scrPlanificador > cntRoot
+  Bloque 2 se ubica en  scrPlanificador (nivel de pantalla, al frente)
+
+cntMon  [Contenedor (auto)]   ← Sección nueva. Visible cuando varSeccionActiva = "Monitoreo"
+   cntMonHead  [Contenedor (auto)]
+      lblMonTitulo  [Etiqueta]
+      lblMonRol  [Etiqueta]
+      icoMonRecargar  [Icono]   ← Recarga la configuración
+      btnMonCargarConf  [Botón]   ← Oculto. Carga configuración y calcula el rol (varMonRol)
+   galMonTabs  [Galería horizontal]   ← Pestañas Mapa / Matriz / Configuración (solo Administrador)
+      btnMonTabs  [Botón]
+   cntMonMapa  [Contenedor (auto)]   ← Espacio reservado: se llena en la Fase 2
+      lblMonMapaPend  [Etiqueta]
+   cntMonMatriz  [Contenedor (auto)]   ← Espacio reservado: se llena en la Fase 3
+      lblMonMatrizPend  [Etiqueta]
+   cntMonConf  [Contenedor (auto)]   ← Configuración (solo Administrador)
+      galMonCfTabs  [Galería horizontal]   ← Sub-pestañas de Configuración
+         btnMonCfTabs  [Botón]
+      cntMonCfSit  [Contenedor (auto)]   ← Invernaderos y naves (lado a lado en tablet, apilado en teléfono)
+         cntMonSitCard  [Contenedor (auto)]
+            cntMonSitHead  [Contenedor (auto)]
+               lblMonSitTit  [Etiqueta]
+               btnMonSitNuevo  [Botón]
+            txtMonSitBuscar  [Entrada de texto]
+            galMonSitios  [Galería vertical]   ← Lista de invernaderos/ensayos; tocar = seleccionar, lápiz = editar
+               recMonSitBarra  [Rectángulo]
+               lblMonSitNom  [Etiqueta]
+               lblMonSitInfo  [Etiqueta]
+               btnMonSitSel  [Botón]
+               icoMonSitEdit  [Icono]
+         cntMonNavCard  [Contenedor (auto)]
+            cntMonNavHead  [Contenedor (auto)]
+               lblMonNavTit  [Etiqueta]
+               btnMonNavNueva  [Botón]
+            lblMonNavVacio  [Etiqueta]
+            galMonNaves  [Galería vertical]   ← Tarjetas de naves/lotes del invernadero seleccionado
+               recMonNavBg  [Rectángulo]
+               lblMonNavNom  [Etiqueta]
+               lblMonNavDim  [Etiqueta]
+               lblMonNavDist  [Etiqueta]
+               lblMonNavNum  [Etiqueta]
+               icoMonNavEdit  [Icono]
+      cntMonCfPla  [Contenedor (auto)]
+         cntMonPlaHead  [Contenedor (auto)]
+            lblMonPlaTit  [Etiqueta]
+            btnMonPlaCatalogo  [Botón]   ← Solo visible si MON_PLAGAS está vacía: carga 15 plagas mapeadas a MONITOREO
+            btnMonPlaNueva  [Botón]
+         lblMonPlaAyuda  [Etiqueta]
+         galMonPlagas  [Galería vertical]   ← Catálogo de plagas; tocar una fila = editar
+            recMonPlaColor  [Rectángulo]
+            lblMonPlaNom  [Etiqueta]
+            lblMonPlaDet  [Etiqueta]
+            lblMonPlaTipo  [Etiqueta]
+            btnMonPlaSel  [Botón]
+      cntMonCfUsr  [Contenedor (auto)]
+         cntMonUsrHead  [Contenedor (auto)]
+            lblMonUsrTit  [Etiqueta]
+            btnMonUsrNuevo  [Botón]
+         lblMonUsrAyuda  [Etiqueta]
+         galMonUsr  [Galería vertical]   ← Usuarios y roles; tocar una fila = editar
+            lblMonUsrNom  [Etiqueta]
+            lblMonUsrCorreo  [Etiqueta]
+            lblMonUsrRol  [Etiqueta]
+            btnMonUsrSel  [Botón]
+
+cntMonPop  [Contenedor (manual)]   ← Capa de popups (fondo oscuro). Visible cuando varMonPop <> ""
+   btnMonPopFondo  [Botón]   ← Fondo transparente: tocar fuera del panel cierra el popup
+   cntMonFrmSitio  [Contenedor (auto)]   ← Popup invernadero/ensayo (varMonPop = "SITIO")
+      cntMonFsHead  [Contenedor (auto)]
+         lblMonFsTit  [Etiqueta]
+         icoMonFsCerrar  [Icono]
+      lblMonFsTipoCap  [Etiqueta]
+      galMonFsTipo  [Galería horizontal]
+         btnMonFsTipo  [Botón]
+      lblMonFsNomCap  [Etiqueta]
+      txtMonFsNombre  [Entrada de texto]
+      lblMonFsCultCap  [Etiqueta]
+      galMonFsCult  [Galería horizontal]
+         btnMonFsCult  [Botón]
+      lblMonFsAreaCap  [Etiqueta]
+      txtMonFsArea  [Entrada de texto]
+      lblMonFsAreaAyuda  [Etiqueta]
+      chkMonFsActivo  [Casilla]
+      cntMonFsBtns  [Contenedor (auto)]
+         btnMonFsCancelar  [Botón]
+         btnMonFsGuardar  [Botón]
+   cntMonFrmNave  [Contenedor (auto)]   ← Popup nave/lote (varMonPop = "NAVE")
+      cntMonFnHead  [Contenedor (auto)]
+         lblMonFnTit  [Etiqueta]
+         icoMonFnCerrar  [Icono]
+      lblMonFnNomCap  [Etiqueta]
+      txtMonFnNombre  [Entrada de texto]
+      cntMonFnFila1  [Contenedor (auto)]
+         cntMonFnHilCol  [Contenedor (auto)]
+            lblMonFnHilCap  [Etiqueta]
+            txtMonFnHil  [Entrada de texto]
+         cntMonFnPlaCol  [Contenedor (auto)]
+            lblMonFnPlaCap  [Etiqueta]
+            txtMonFnPla  [Entrada de texto]
+      cntMonFnFila2  [Contenedor (auto)]
+         cntMonFnDpCol  [Contenedor (auto)]
+            lblMonFnDpCap  [Etiqueta]
+            txtMonFnDp  [Entrada de texto]
+         cntMonFnDhCol  [Contenedor (auto)]
+            lblMonFnDhCap  [Etiqueta]
+            txtMonFnDh  [Entrada de texto]
+      lblMonFnSentCap  [Etiqueta]
+      galMonFnSentido  [Galería horizontal]
+         btnMonFnSentido  [Botón]
+      lblMonFnIniCap  [Etiqueta]
+      galMonFnInicio  [Galería horizontal]
+         btnMonFnInicio  [Botón]
+      lblMonFnResumen  [Etiqueta]   ← Calcula plantas totales y páginas del mapa (400 plantas por página)
+      chkMonFnActivo  [Casilla]
+      cntMonFnBtns  [Contenedor (auto)]
+         btnMonFnCancelar  [Botón]
+         btnMonFnGuardar  [Botón]
+   cntMonFrmPlaga  [Contenedor (auto)]   ← Popup plaga/enfermedad (varMonPop = "PLAGA")
+      cntMonFpHead  [Contenedor (auto)]
+         lblMonFpTit  [Etiqueta]
+         icoMonFpCerrar  [Icono]
+      lblMonFpTipoCap  [Etiqueta]
+      galMonFpTipo  [Galería horizontal]
+         btnMonFpTipo  [Botón]
+      lblMonFpNomCap  [Etiqueta]
+      txtMonFpNombre  [Entrada de texto]
+      lblMonFpMetCap  [Etiqueta]
+      galMonFpMetodo  [Galería horizontal]
+         btnMonFpMetodo  [Botón]
+      cntMonFpFila1  [Contenedor (auto)]
+         cntMonFpEscCol  [Contenedor (auto)]
+            lblMonFpEscCap  [Etiqueta]
+            txtMonFpEscala  [Entrada de texto]
+         cntMonFpUmbCol  [Contenedor (auto)]
+            lblMonFpUmbCap  [Etiqueta]
+            txtMonFpUmbral  [Entrada de texto]
+         cntMonFpOrdCol  [Contenedor (auto)]
+            lblMonFpOrdCap  [Etiqueta]
+            txtMonFpOrden  [Entrada de texto]
+      lblMonFpEscAyuda  [Etiqueta]
+      lblMonFpEstCap  [Etiqueta]
+      galMonFpEstrato  [Galería horizontal]
+         btnMonFpEstrato  [Botón]
+      lblMonFpColCap  [Etiqueta]
+      galMonFpColor  [Galería horizontal]
+         btnMonFpColor  [Botón]
+      lblMonFpCultCap  [Etiqueta]
+      galMonFpCult  [Galería horizontal]
+         btnMonFpCult  [Botón]
+      lblMonFpMonCap  [Etiqueta]
+      txtMonFpCol  [Entrada de texto]
+      chkMonFpActivo  [Casilla]
+      cntMonFpBtns  [Contenedor (auto)]
+         btnMonFpCancelar  [Botón]
+         btnMonFpGuardar  [Botón]
+   cntMonFrmUsr  [Contenedor (auto)]   ← Popup usuario (varMonPop = "USR")
+      cntMonFuHead  [Contenedor (auto)]
+         lblMonFuTit  [Etiqueta]
+         icoMonFuCerrar  [Icono]
+      lblMonFuNomCap  [Etiqueta]
+      txtMonFuNombre  [Entrada de texto]
+      lblMonFuCorCap  [Etiqueta]
+      txtMonFuCorreo  [Entrada de texto]
+      lblMonFuRolCap  [Etiqueta]
+      galMonFuRol  [Galería horizontal]
+         btnMonFuRol  [Botón]
+      lblMonFuRolAyuda  [Etiqueta]
+      chkMonFuActivo  [Casilla]
+      cntMonFuBtns  [Contenedor (auto)]
+         btnMonFuCancelar  [Botón]
+         btnMonFuGuardar  [Botón]
+
+  Diseño:
+  • Colores neutros tomados de tu app (nfCol.Bg, nfCol.Surface, nfCol.Line, nfCol.Ink, nfCol.Muted)
+    y el verde del menú RGBA(22; 101; 52; 1) para botones principales y pestañas activas,
+    igual que las pestañas de Análisis.
+  • Pestañas y opciones son galerías de botones (sin desplegables), cómodas para el dedo (alto 34–40).
+  • Galerías con ShowScrollbar = false. La sección no hace scroll: solo se desplazan las listas.
+  • Los popups se centran y se ajustan al ancho del teléfono (Min(Parent.Width - 16; 480)).
+    En teléfonos muy bajos el popup de plaga puede desplazarse (los contenedores no permiten
+    ocultar esa barra; las galerías sí).
+
+
+=====================================================================================
+7. VARIABLES Y COLECCIONES NUEVAS
+=====================================================================================
+  varMonTab        pestaña activa: "MAPA" | "MATRIZ" | "CONF"
+  varMonCfTab      sub-pestaña de Configuración: "SIT" | "PLA" | "USR"
+  varMonPop        popup abierto: "" | "SITIO" | "NAVE" | "PLAGA" | "USR"
+  varMonRol        "Administrador" | "Aplicador" | "Visualizador"
+  varMonSitioSel   invernadero/ensayo seleccionado (registro de colMonSitios)
+  varMonFS, varMonFN, varMonFP, varMonFU   registro en edición de cada popup (ID = 0 → nuevo)
+  varMonRes        ID devuelto por Patch (-1 = error)
+  colMonSitios, colMonNaves, colMonPlagas, colMonUsuarios   copia local de la configuración
+  colMonErr        registros que fallaron al cargar el catálogo
+
+  Cómo se decide el rol (btnMonCargarConf.OnSelect):
+    • MON_USUARIOS vacía → todos entran como Administrador (para poder configurar la primera vez).
+    • Con usuarios → se busca el correo de quien entra (User().Email) con ACTIVO = Sí.
+    • No encontrado → Visualizador.
+  El guardado de usuarios impide quitar o desactivar al último Administrador.
+
+
+=====================================================================================
+8. PRIMER USO (en este orden)
+=====================================================================================
+  1) Menú → Monitoreo. Como no hay invernaderos, abre directo en Configuración.
+  2) Usuarios y roles → "＋ Usuario": ya viene con tu nombre y correo como Administrador → Guardar.
+     Agrega a los demás (Aplicador para quien captura, Visualizador para quien solo consulta).
+  3) Plagas y escalas → "Cargar catálogo inicial": crea las 15 plagas enlazadas a las columnas de MONITOREO:
+       Plagas (conteo, escala 0–10):  Mosca blanca, Trips, Araña roja, Ácaro blanco, Fungus gnat,
+                                     Gusano / larva, Picudo del chile, Pulgón
+       Enfermedades (severidad 0–5): Alternaria, Cenicilla, Cladosporium / Curvularia, Mildiu, Phytophthora
+       Presencia sí/no:              Marchitez generalizada, Virus (geminivirus)
+     Revisa cada una (tocar la fila): umbral, estrato y cultivos. Ejemplo: Picudo del chile → marca solo Chile.
+  4) Invernaderos y naves → "＋ Nuevo": tipo, nombre, cultivo y, si ya se monitoreaba, el ÁREA tal como
+     aparece en la columna AREA de MONITOREO (así el análisis une el historial).
+  5) Selecciona el invernadero → "＋ Nave" (o "＋ Lote" si es Ensayo): hileras, plantas por hilera,
+     distancias, sentido de numeración y posición de la hilera 1. El recuadro verde te dice cuántas
+     plantas son y en cuántas páginas se verá el mapa.
+
+
+=====================================================================================
+9. PRUEBAS
+=====================================================================================
+  [ ] Al tocar Monitoreo en el menú, se ve cntMon y no se ve la plantilla anterior.
+  [ ] Programación, Costos, Análisis y Aplicaciones funcionan igual que antes.
+  [ ] El rol aparece a la derecha del título (en tablet/PC).
+  [ ] Un usuario Aplicador o Visualizador NO ve la pestaña Configuración.
+  [ ] Crear, editar y desactivar un invernadero; el nombre repetido en el mismo cultivo se bloquea.
+  [ ] Crear una nave con 12 hileras × 80 plantas → "960 plantas… 5 hileras por página (3 página(s))".
+  [ ] Plantas por hilera > 400 se bloquea con aviso.
+  [ ] Cambiar TIPO de plaga ajusta el método y la escala (Plaga→Conteo 10, Enfermedad→Escala 5, Virus→Presencia 1).
+  [ ] Elegir color y cultivos; al reabrir la plaga se ven marcados.
+  [ ] Tocar fuera del popup o la X lo cierra sin guardar.
+  [ ] Intentar cambiarte a Aplicador siendo el único Administrador → aviso y no guarda.
+  [ ] En el teléfono: invernaderos arriba y naves abajo; popups ocupan el ancho de la pantalla.
+
+
+=====================================================================================
+10. SI ALGO NO SALE
+=====================================================================================
+  • Fórmulas en rojo con "Title": tu sitio muestra la columna como 'Título'. Escribe Title en la
+    fórmula y Power Apps la cambia sola; si no, reemplaza Title por 'Título'.
+  • Los botones de cultivo salen vacíos (popup de invernadero o de plaga): nfCultivosMon depende de datos
+    que aún no se han cargado. Cambia la propiedad Items de galMonFsCult y de galMonFpCult por:
+        Table({Value: "Tomate"}; {Value: "Chile"}; {Value: "Melón"}; {Value: "Pepino"}; {Value: "Sandía"})
+    usando los nombres de cultivo tal como se escriben en tu lista.
+  • Un popup no aparece o aparece detrás: cntMonPop debe estar arriba de todo en el árbol (Traer al frente).
+  • "No se pudo guardar": revisa que la lista esté agregada como origen de datos y que la columna
+    exista con el mismo nombre (tras cambiar columnas en SharePoint: Datos → … → Actualizar).
+  • Un registro creado a mano en SharePoint no aparece como activo: pon ACTIVO = Sí en la lista.
+  • Al pegar, Studio marca una propiedad desconocida: bórrala de ese control; el resto sigue funcionando.
+
+
+=====================================================================================
+SIGUIENTE: FASE 2
+=====================================================================================
+  Barra de selección por popups (cultivo → invernadero/ensayo → nave/lote, año y semana con fechas
+  de la semana actual), mapa por planta con páginas de hileras, popup de planta (conteo, severidad,
+  presencia, estrato, comentario y varias fotos con cámara o galería), guardado local y
+  "Enviar pendientes", flujo de fotos y las listas MON_EVAL, MON_DET y MON_FOTOS.

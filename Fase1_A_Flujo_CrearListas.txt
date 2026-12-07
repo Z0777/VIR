@@ -1,0 +1,159 @@
+FASE 1 · FLUJO DE UNA SOLA VEZ: MON_CrearListas
+Crea en SharePoint las 6 listas y la biblioteca del módulo de monitoreo, con todas sus columnas.
+Se ejecuta UNA vez. Después se puede desactivar o borrar.
+=====================================================================================
+
+LISTAS QUE SE CREAN
+  MON_SITIOS    invernaderos y ensayos         (Title = nombre)
+  MON_NAVES     naves y lotes                  (Title = nombre)
+  MON_PLAGAS    plagas, enfermedades y virus   (Title = nombre)
+  MON_USUARIOS  usuarios y roles               (Title = nombre de la persona)
+  MON_EVAL      una fila por planta evaluada o punto de matriz  (se usa desde la Fase 2)
+  MON_DET       una fila por plaga con valor > 0 en cada evaluación (Fase 2)
+  MON_FOTOS     biblioteca de fotos                             (Fase 2)
+
+No se usa ninguna columna de tipo Elección; los nombres internos no tienen espacios ni tildes.
+La columna Title de cada lista se usa como "nombre". En sitios en español Power Apps puede mostrarla
+como 'Título': es la misma columna.
+
+
+PASO 1 · Crear el flujo
+  Power Automate → Crear → Flujo de nube instantáneo
+  Nombre: MON_CrearListas
+  Desencadenador: Desencadenar un flujo manualmente → Crear
+
+
+PASO 2 · Acción "Redactar" (Compose)
+  Cámbiale el nombre a: Listas
+  En Entradas pega EXACTAMENTE esto:
+
+[
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 100, "Title": "MON_SITIOS", "AllowContentTypes": true, "ContentTypesEnabled": false},
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 100, "Title": "MON_NAVES", "AllowContentTypes": true, "ContentTypesEnabled": false},
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 100, "Title": "MON_PLAGAS", "AllowContentTypes": true, "ContentTypesEnabled": false},
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 100, "Title": "MON_USUARIOS", "AllowContentTypes": true, "ContentTypesEnabled": false},
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 100, "Title": "MON_EVAL", "AllowContentTypes": true, "ContentTypesEnabled": false},
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 100, "Title": "MON_DET", "AllowContentTypes": true, "ContentTypesEnabled": false},
+{"__metadata": {"type": "SP.List"}, "BaseTemplate": 101, "Title": "MON_FOTOS", "AllowContentTypes": true, "ContentTypesEnabled": false}
+]
+
+
+PASO 3 · Acción "Aplicar a cada uno" (Apply to each)
+  Cámbiale el nombre a: CrearListas
+  Seleccionar una salida de los pasos anteriores: contenido dinámico → Salidas (de Listas)
+  Configuración (… → Configuración) → Control de simultaneidad: ACTIVADO, Grado de paralelismo: 1
+
+  Dentro del ciclo, acción "Enviar una solicitud HTTP a SharePoint":
+    Dirección del sitio : el mismo sitio donde está la lista MONITOREO
+    Método             : POST
+    Uri                : _api/web/lists
+    Encabezados        : Accept        →  application/json;odata=verbose
+                         Content-Type  →  application/json;odata=verbose
+    Cuerpo             : pestaña Expresión (fx) → escribe:   item()   → Agregar
+                         (debe quedar UN solo token morado "item()", sin texto alrededor)
+
+
+PASO 4 · Acción "Redactar" FUERA del ciclo (debajo de CrearListas)
+  Cámbiale el nombre a: Campos
+  Configuración de ejecución posterior (… → Configuración de ejecución posterior):
+  marca "es correcto" y "ha fallado" (así sigue aunque alguna lista ya existiera)
+  En Entradas pega EXACTAMENTE esto:
+
+[
+{"l": "MON_SITIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='TIPO' StaticName='TIPO' DisplayName='TIPO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_SITIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='CULTIVO' StaticName='CULTIVO' DisplayName='CULTIVO' MaxLength='255' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_SITIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='AREA_MON' StaticName='AREA_MON' DisplayName='AREA_MON' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_SITIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Boolean' Name='ACTIVO' StaticName='ACTIVO' DisplayName='ACTIVO'><Default>1</Default></Field>", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='SITIO_ID' StaticName='SITIO_ID' DisplayName='SITIO_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='HILERAS' StaticName='HILERAS' DisplayName='HILERAS' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='PLANTAS' StaticName='PLANTAS' DisplayName='PLANTAS' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='DP' StaticName='DP' DisplayName='DP' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='DH' StaticName='DH' DisplayName='DH' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='SENTIDO' StaticName='SENTIDO' DisplayName='SENTIDO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='INICIO' StaticName='INICIO' DisplayName='INICIO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_NAVES", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Boolean' Name='ACTIVO' StaticName='ACTIVO' DisplayName='ACTIVO'><Default>1</Default></Field>", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='TIPO' StaticName='TIPO' DisplayName='TIPO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='METODO' StaticName='METODO' DisplayName='METODO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='ESCALA' StaticName='ESCALA' DisplayName='ESCALA' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='UMBRAL' StaticName='UMBRAL' DisplayName='UMBRAL' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='ESTRATO' StaticName='ESTRATO' DisplayName='ESTRATO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='COLOR' StaticName='COLOR' DisplayName='COLOR' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='CULTIVOS' StaticName='CULTIVOS' DisplayName='CULTIVOS' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='COL_MON' StaticName='COL_MON' DisplayName='COL_MON' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='ORDEN' StaticName='ORDEN' DisplayName='ORDEN' />", "Options": 24}}},
+{"l": "MON_PLAGAS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Boolean' Name='ACTIVO' StaticName='ACTIVO' DisplayName='ACTIVO'><Default>1</Default></Field>", "Options": 24}}},
+{"l": "MON_USUARIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='CORREO' StaticName='CORREO' DisplayName='CORREO' MaxLength='255' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_USUARIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='ROL' StaticName='ROL' DisplayName='ROL' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_USUARIOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Boolean' Name='ACTIVO' StaticName='ACTIVO' DisplayName='ACTIVO'><Default>1</Default></Field>", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='DateTime' Format='DateOnly' Name='FECHA' StaticName='FECHA' DisplayName='FECHA' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='NAVE_ID' StaticName='NAVE_ID' DisplayName='NAVE_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='SITIO_ID' StaticName='SITIO_ID' DisplayName='SITIO_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='CULTIVO' StaticName='CULTIVO' DisplayName='CULTIVO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='HILERA' StaticName='HILERA' DisplayName='HILERA' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='PLANTA' StaticName='PLANTA' DisplayName='PLANTA' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='TIPO' StaticName='TIPO' DisplayName='TIPO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='PUNTO' StaticName='PUNTO' DisplayName='PUNTO' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='PLANTAS_REV' StaticName='PLANTAS_REV' DisplayName='PLANTAS_REV' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Note' NumLines='6' RichText='FALSE' Name='COMENT' StaticName='COMENT' DisplayName='COMENT' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='USUARIO' StaticName='USUARIO' DisplayName='USUARIO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='SEMANA' StaticName='SEMANA' DisplayName='SEMANA' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='ANIO' StaticName='ANIO' DisplayName='ANIO' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='NUM_FOTOS' StaticName='NUM_FOTOS' DisplayName='NUM_FOTOS' />", "Options": 24}}},
+{"l": "MON_EVAL", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='ESTRATO' StaticName='ESTRATO' DisplayName='ESTRATO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_DET", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='EVAL_ID' StaticName='EVAL_ID' DisplayName='EVAL_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_DET", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='NAVE_ID' StaticName='NAVE_ID' DisplayName='NAVE_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_DET", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='DateTime' Format='DateOnly' Name='FECHA' StaticName='FECHA' DisplayName='FECHA' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_DET", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='PLAGA_ID' StaticName='PLAGA_ID' DisplayName='PLAGA_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_DET", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Text' Name='ESTRATO' StaticName='ESTRATO' DisplayName='ESTRATO' MaxLength='255' />", "Options": 24}}},
+{"l": "MON_DET", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='VALOR' StaticName='VALOR' DisplayName='VALOR' />", "Options": 24}}},
+{"l": "MON_FOTOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='EVAL_ID' StaticName='EVAL_ID' DisplayName='EVAL_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_FOTOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='NAVE_ID' StaticName='NAVE_ID' DisplayName='NAVE_ID' Indexed='TRUE' />", "Options": 24}}},
+{"l": "MON_FOTOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='HILERA' StaticName='HILERA' DisplayName='HILERA' />", "Options": 24}}},
+{"l": "MON_FOTOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='Number' Name='PLANTA' StaticName='PLANTA' DisplayName='PLANTA' />", "Options": 24}}},
+{"l": "MON_FOTOS", "body": {"parameters": {"__metadata": {"type": "SP.XmlSchemaFieldCreationInformation"}, "SchemaXml": "<Field Type='DateTime' Format='DateOnly' Name='FECHA_FOTO' StaticName='FECHA_FOTO' DisplayName='FECHA_FOTO' />", "Options": 24}}}
+]
+
+
+PASO 5 · Acción "Aplicar a cada uno"
+  Cámbiale el nombre a: CrearCampos
+  Seleccionar una salida: contenido dinámico → Salidas (de Campos)
+  Control de simultaneidad: ACTIVADO, Grado de paralelismo: 1   (IMPORTANTE: columnas de una en una)
+
+  Dentro del ciclo, acción "Enviar una solicitud HTTP a SharePoint":
+    Dirección del sitio : el mismo sitio
+    Método             : POST
+    Uri                : pestaña Expresión (fx) →
+                         concat('_api/web/lists/getbytitle(''', item()?['l'], ''')/fields/createfieldasxml')
+    Encabezados        : Accept        →  application/json;odata=verbose
+                         Content-Type  →  application/json;odata=verbose
+    Cuerpo             : pestaña Expresión (fx) →   item()?['body']
+
+  En el Uri van DOS comillas simples seguidas ('') antes y después de item()?['l']:
+  así se escribe una comilla dentro de concat.
+
+
+PASO 6 · Guardar → Probar → Manualmente → Ejecutar flujo
+  Debe terminar en verde con 7 iteraciones en CrearListas y 51 en CrearCampos.
+  Si una iteración falla con "ya existe", no pasa nada: esa lista o columna ya estaba creada.
+
+
+PASO 7 · Verificar índices en SharePoint
+  Abre MON_DET → Configuración de lista → Columnas indizadas.
+  Deben aparecer: EVAL_ID, NAVE_ID, FECHA, PLAGA_ID.
+  Si no aparecen, créalos a mano ahí mismo (Crear un índice → columna principal). Igual en:
+    MON_EVAL  : FECHA, NAVE_ID, SITIO_ID, SEMANA, ANIO
+    MON_FOTOS : EVAL_ID, NAVE_ID
+    MON_NAVES : SITIO_ID
+  Los índices evitan el error del umbral de 5,000 elementos cuando el historial crezca.
+
+
+COLUMNAS QUE QUEDAN CREADAS (referencia)        * = indizada
+  MON_SITIOS   : Title, TIPO, CULTIVO*, AREA_MON, ACTIVO (Sí/No)
+  MON_NAVES    : Title, SITIO_ID*, HILERAS, PLANTAS, DP, DH, SENTIDO (IZQ/DER), INICIO (ARRIBA/ABAJO), ACTIVO
+  MON_PLAGAS   : Title, TIPO (Plaga/Enfermedad/Virus), METODO (CONTEO/ESCALA/PRESENCIA), ESCALA, UMBRAL,
+                 ESTRATO, COLOR (#hex), CULTIVOS (texto ",Tomate,Chile,"), COL_MON, ORDEN, ACTIVO
+  MON_USUARIOS : Title, CORREO*, ROL (Administrador/Aplicador/Visualizador), ACTIVO
+  MON_EVAL     : Title, FECHA*, NAVE_ID*, SITIO_ID*, CULTIVO, HILERA, PLANTA, TIPO (MAPA/MATRIZ), PUNTO,
+                 PLANTAS_REV, COMENT (varias líneas), USUARIO, SEMANA*, ANIO*, NUM_FOTOS, ESTRATO
+  MON_DET      : Title, EVAL_ID*, NAVE_ID*, FECHA*, PLAGA_ID*, ESTRATO, VALOR
+  MON_FOTOS    : EVAL_ID*, NAVE_ID*, HILERA, PLANTA, FECHA_FOTO

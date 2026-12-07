@@ -1,0 +1,364 @@
+ACCESO AUTOMÁTICO A LA APP (Plagicidas / Planificador) Y A SUS LISTAS DE SHAREPOINT
+Un grupo de Microsoft 365 + 3 flujos. Sin correos fijos en el código y sin compartir persona por persona.
+=====================================================================================================
+
+CÓMO QUEDA FUNCIONANDO
+  1) La persona abre un formulario de Microsoft Forms ("Solicitud de acceso") y lo envía.
+     Este enlace reemplaza al de la app: ya no se manda el enlace de la app a quien no tiene acceso.
+  2) A los Administradores (los de MON_USUARIOS) les llega una aprobación en Teams/Outlook con 3 botones:
+     Aprobar como Aplicador · Aprobar como Visualizador · Rechazar.
+  3) Al aprobar, el flujo registra a la persona en MON_USUARIOS.
+  4) Otro flujo ve ese registro, mete a la persona al grupo y le manda el enlace de la app.
+     El grupo ya tiene la app compartida y permiso en el sitio de SharePoint, así que entra sin pedir nada.
+  5) Si en la app (Configuración → Usuarios) desactivas a alguien, el flujo lo saca del grupo.
+
+  Tú también puedes dar de alta directo desde la app (Configuración → "＋ Usuario") y se aplica el paso 4.
+
+  El correo de "Solicitar acceso" que manda Power Apps NO se puede automatizar (no dispara flujos).
+  Por eso la estrategia es que nadie llegue a esa pantalla: el enlace de la app solo lo recibe quien ya está en el grupo.
+
+
+=====================================================================================================
+¿NECESITO SER ADMINISTRADOR (IT)?
+=====================================================================================================
+  Tarea                                              Quién puede hacerla                 ¿IT?
+  -------------------------------------------------  ----------------------------------  ------------------
+  Crear el grupo de Microsoft 365                    Cualquier usuario (ya lo hiciste)   No
+  Activar la seguridad del grupo (Flujo 1)           El PROPIETARIO del grupo            No (*)
+  Compartir la app con el grupo                      Propietario o copropietario app     No
+  Dar permiso al grupo en el sitio de SharePoint     PROPIETARIO del sitio               No (**)
+  Flujos 2 y 3 (SharePoint, Grupos de Office 365,    Tú; conectores estándar incluidos   No
+  Outlook, Aprobaciones, Forms, Usuarios de O365)    en la licencia de Microsoft 365
+  Crear el formulario de Forms                       Cualquier usuario                   No
+
+  (*)  Si el Flujo 1 responde 403 "Authorization_RequestDenied", tu organización lo bloqueó y solo IT puede
+       activarlo. Pídeles que ejecuten UNA vez (Microsoft Graph PowerShell):
+         Update-MgGroup -GroupId <Id del grupo> -SecurityEnabled:$true
+       Es lo único que tendrías que pedirle a IT.
+  (**) Si no eres propietario del sitio, pídeselo una sola vez al propietario del sitio (no tiene que ser IT).
+
+  REQUISITO IMPORTANTE: la cuenta con la que creas las conexiones de los flujos debe ser PROPIETARIA del grupo.
+  Si no, "Agregar miembro al grupo" falla.
+
+
+=====================================================================================================
+PASO 0 · SABER QUIÉN TIENE ACCESO HOY (para ordenar lo que existe)
+=====================================================================================================
+  a) Personas con la app: make.powerapps.com → Aplicaciones → (tu app) → … → Compartir.
+     Ahí está la lista de personas a las que se les compartió una por una.
+  b) Personas con el sitio: SharePoint → engranaje → Permisos del sitio → Configuración de permisos avanzados.
+  c) Cuando ya tengas los Flujos 1 y 2 funcionando, registra a cada persona de la lista (a) en la app
+     (Configuración → Usuarios y roles → "＋ Usuario"). El Flujo 2 las mete al grupo.
+  d) Cuando confirmes que todas entran por el grupo, puedes quitar los permisos individuales de (a) y (b).
+     No es obligatorio; solo deja todo más ordenado.
+
+  Desde ahí, la respuesta a "¿quién tiene acceso?" siempre es: los miembros del grupo,
+  que son las personas activas en MON_USUARIOS.
+  Nota: el grupo da acceso a TODA la app (Programación, Costos, Análisis…). Quien use otras secciones
+  también se registra en MON_USUARIOS. El rol solo controla lo que ve en Monitoreo.
+
+
+=====================================================================================================
+PASO 1 · EL GRUPO
+=====================================================================================================
+  Usa un grupo EXCLUSIVO para esta app (por ejemplo "App Plagicidas"). Si usas el grupo general del
+  departamento, el Flujo 2 podría sacar a alguien de cosas que no son de la app.
+
+  Anota el ALIAS del grupo: es lo que va antes de @ en el correo del grupo.
+  Ejemplo: correo appplagicidas@empresa.com → alias appplagicidas
+  (Outlook → Grupos → tu grupo → Configuración / Editar grupo.)
+
+  Tú debes aparecer como Propietario Y como Miembro del grupo.
+  Si eres propietario sin ser miembro, la app no te reconoce a través del grupo.
+
+
+=====================================================================================================
+FLUJO 1 · MON_ActivarSeguridadGrupo        (manual, se ejecuta UNA vez)
+=====================================================================================================
+  Por qué: Power Apps solo deja compartir con un grupo de Microsoft 365 si tiene la seguridad activada.
+
+  1. Power Automate → Crear → Flujo de nube instantáneo
+     Nombre: MON_ActivarSeguridadGrupo
+     Desencadenador: Desencadenar un flujo manualmente
+     → + Agregar una entrada → Texto → nombre: Alias
+
+  2. Acción: Grupos de Office 365 → "Enviar una solicitud HTTP V2"
+     Cámbiale el nombre a: BuscarGrupo
+     URI     : pestaña Expresión (fx) →
+               concat('https://graph.microsoft.com/v1.0/groups?$filter=mailNickname eq ''', triggerBody()?['text'], '''&$select=id,displayName,securityEnabled')
+     Método  : GET
+     Content-Type: application/json
+
+  3. Acción: "Redactar"
+     Cámbiale el nombre a: IdGrupo
+     Entradas: pestaña Expresión (fx) →
+               first(body('BuscarGrupo')?['value'])?['id']
+
+  4. Acción: Grupos de Office 365 → "Enviar una solicitud HTTP V2"
+     Cámbiale el nombre a: ActivarSeguridad
+     URI     : pestaña Expresión (fx) →
+               concat('https://graph.microsoft.com/v1.0/groups/', outputs('IdGrupo'))
+     Método  : PATCH
+     Cuerpo  : {"securityEnabled": true}
+     Content-Type: application/json
+
+  5. Acción: Grupos de Office 365 → "Enviar una solicitud HTTP V2"
+     Cámbiale el nombre a: Comprobar
+     URI     : pestaña Expresión (fx) →
+               concat('https://graph.microsoft.com/v1.0/groups/', outputs('IdGrupo'), '?$select=displayName,securityEnabled')
+     Método  : GET
+     Content-Type: application/json
+
+  6. Guardar → Probar → Manualmente → escribe el Alias → Ejecutar.
+     En "Comprobar" → Salidas → Cuerpo debe decir: "securityEnabled": true
+     Copia y guarda el Id del grupo (salida de IdGrupo).
+
+  Si "IdGrupo" sale vacío: el alias está mal escrito.
+  Si "ActivarSeguridad" da 403: ver la nota (*) de la tabla. Es lo único que haría IT.
+
+
+=====================================================================================================
+PASO 2 · COMPARTIR LA APP CON EL GRUPO (una vez)
+=====================================================================================================
+  make.powerapps.com → Aplicaciones → (tu app) → … → Compartir
+  → escribe el nombre del grupo → selecciónalo
+  → deja SIN marcar "Copropietario"
+  → DESMARCA "Enviar una invitación por correo" (el Flujo 2 manda el enlace)
+  → Compartir
+
+  Si el grupo no aparece al buscarlo, espera 15–30 minutos después del Flujo 1 y vuelve a intentar.
+
+
+=====================================================================================================
+PASO 3 · DAR PERMISO AL GRUPO EN EL SITIO DE SHAREPOINT (una vez)
+=====================================================================================================
+  En el sitio donde están MONITOREO, APL, DPS y las MON_*:
+  engranaje → Permisos del sitio → Agregar miembros → "Compartir solo el sitio"
+  → escribe el nombre del grupo → permiso: Editar → Agregar
+
+  Con esto quedan cubiertas todas las listas del sitio, también las que crees después.
+  Si alguna lista que usa la app tiene permisos únicos (no hereda del sitio), dale también acceso
+  al grupo en esa lista: Configuración de lista → Permisos de esta lista → Conceder permisos.
+
+  Si las listas están en VARIOS sitios, repite este paso en cada sitio.
+
+
+=====================================================================================================
+FLUJO 2 · MON_AltaBajaUsuarios        (automático: cada vez que se crea o cambia un usuario)
+=====================================================================================================
+  1. Crear → Flujo de nube automatizado
+     Nombre: MON_AltaBajaUsuarios
+     Desencadenador: SharePoint → "Cuando se crea o modifica un elemento"
+       Dirección del sitio : (tu sitio)
+       Nombre de la lista  : MON_USUARIOS
+
+  2. Acción: "Redactar"
+     Cámbiale el nombre a: Correo
+     Entradas: pestaña Expresión (fx) →
+               toLower(trim(triggerBody()?['CORREO']))
+
+  3. Acción: "Redactar"
+     Cámbiale el nombre a: LinkApp
+     Entradas: el enlace de la app
+               (make.powerapps.com → Aplicaciones → tu app → … → Detalles → Vínculo web)
+
+  4. Acción: "Condición"
+     Izquierda : contenido dinámico → ACTIVO
+     Operador  : es igual a
+     Derecha   : pestaña Expresión (fx) → true
+
+  ---- Rama "Verdadero" (alta) ----
+  5. Acción: Grupos de Office 365 → "Agregar miembro al grupo"
+     Cámbiale el nombre a: AgregarMiembro
+     Id. de grupo                 : elige tu grupo de la lista
+     Nombre principal de usuario  : contenido dinámico → Salidas (de Correo)
+
+  6. Acción: Office 365 Outlook → "Enviar un correo electrónico (V2)"
+     Cámbiale el nombre a: Bienvenida
+     Para   : Salidas (de Correo)
+     Asunto : Acceso a la app de Plagicidas / Monitoreo
+     Cuerpo : Hola [contenido dinámico: Title],
+              Ya tienes acceso a la app con el rol [contenido dinámico: ROL].
+              Ábrela aquí: [Salidas (de LinkApp)]
+              Si al abrirla te pide solicitar acceso, espera 15 minutos y vuelve a intentarlo.
+     (Los textos entre corchetes se insertan desde contenido dinámico; NO los escribas a mano.)
+     Configuración de ejecución posterior de Bienvenida: solo "es correcto" (viene así por defecto).
+
+  7. Acción: "Redactar"  (en la misma rama, debajo de Bienvenida)
+     Cámbiale el nombre a: YaEraMiembro
+     Entradas: Ya era miembro del grupo; no se envió correo.
+     Configuración de ejecución posterior: … → Configuración de ejecución posterior
+       → desmarca "Bienvenida", y en "AgregarMiembro" marca SOLO "ha fallado".
+     Por qué: si la persona ya estaba en el grupo (por ejemplo, solo le cambiaste el rol), "Agregar
+     miembro" falla; así el flujo no queda en rojo y no le reenvía la bienvenida.
+
+  ---- Rama "Falso" (baja) ----
+  8. Acción: Grupos de Office 365 → "Quitar miembro del grupo"
+     Cámbiale el nombre a: QuitarMiembro
+     Id. de grupo                 : tu grupo
+     Nombre principal de usuario  : Salidas (de Correo)
+
+  9. Acción: "Redactar"
+     Cámbiale el nombre a: NoEraMiembro
+     Entradas: No estaba en el grupo.
+     Configuración de ejecución posterior: en "QuitarMiembro" marca SOLO "ha fallado".
+
+  10. Configuración del desencadenador (… → Configuración → Condiciones del desencadenador → + Agregar):
+      @not(empty(triggerBody()?['CORREO']))
+      (Así no corre con registros sin correo.)
+
+  Guardar. Prueba: en la app, Configuración → Usuarios → "＋ Usuario" con un compañero → Guardar.
+  En unos segundos el flujo corre; revisa en Outlook → Grupos que aparezca como miembro.
+
+  CUIDADO: nunca desactives en MON_USUARIOS a un propietario del grupo que necesite seguir en él.
+  El guardado de la app ya impide desactivar al último Administrador.
+
+
+=====================================================================================================
+FORMULARIO · "Solicitud de acceso – App Plagicidas"      (Microsoft Forms)
+=====================================================================================================
+  forms.office.com → Nuevo formulario
+  Configuración (… → Configuración):
+    • "Solo las personas de mi organización pueden responder"
+    • "Registrar nombre"  (así el flujo sabe quién pide, sin preguntarle su correo)
+
+  Preguntas:
+    1) Rol que necesitas          → Elección (obligatoria):
+                                    Aplicador (registro monitoreos)
+                                    Visualizador (solo consulto)
+    2) Cultivo o área donde trabajas → Texto (obligatoria)
+    3) Motivo                     → Texto largo (opcional)
+
+  Compartir → copia el enlace. ESTE es el enlace que se envía a las personas nuevas.
+
+
+=====================================================================================================
+FLUJO 3 · MON_SolicitudAcceso        (automático: cada respuesta del formulario)
+=====================================================================================================
+  1. Crear → Flujo de nube automatizado
+     Nombre: MON_SolicitudAcceso
+     Desencadenador: Microsoft Forms → "Cuando se envía una respuesta nueva"
+       Id. del formulario: elige "Solicitud de acceso – App Plagicidas"
+
+  2. Acción: Microsoft Forms → "Obtener los detalles de la respuesta"
+     Cámbiale el nombre a: Respuesta
+     Id. del formulario : el mismo
+     Id. de respuesta   : contenido dinámico → Id. de respuesta
+
+  3. Acción: "Redactar"
+     Cámbiale el nombre a: Correo
+     Entradas: pestaña Expresión (fx) →
+               toLower(outputs('Respuesta')?['body/responder'])
+
+  4. Acción: Usuarios de Office 365 → "Obtener el perfil de usuario (V2)"
+     Cámbiale el nombre a: Perfil
+     Usuario (UPN): Salidas (de Correo)
+
+  5. Acción: SharePoint → "Obtener elementos"
+     Cámbiale el nombre a: Admins
+     Lista: MON_USUARIOS
+     Consulta de filtro: ROL eq 'Administrador' and ACTIVO eq 1
+
+  6. Acción: "Seleccionar" (Operaciones de datos)
+     Cámbiale el nombre a: CorreosAdmins
+     Desde: contenido dinámico → value (de Admins)
+     Asignar: pulsa el ícono "Cambiar al modo de texto" → pestaña Expresión (fx) → item()?['CORREO']
+
+  7. Acción: Aprobaciones → "Iniciar y esperar una aprobación"
+     Cámbiale el nombre a: Aprobacion
+     Tipo de aprobación : Respuesta personalizada: esperar una respuesta
+     Elemento de respuesta (opciones):
+       Aprobar como Aplicador
+       Aprobar como Visualizador
+       Rechazar
+     Título    : Acceso a App Plagicidas: [Perfil → Nombre para mostrar]
+     Asignado a: pestaña Expresión (fx) → join(body('CorreosAdmins'), ';')
+     Detalles  : Solicita: [Perfil → Nombre para mostrar] ([Salidas de Correo])
+                 Rol pedido: [Respuesta → pregunta 1]
+                 Cultivo / área: [Respuesta → pregunta 2]
+                 Motivo: [Respuesta → pregunta 3]
+     (Todo lo que está entre corchetes se inserta desde contenido dinámico.)
+
+  8. Acción: "Condición"
+     Izquierda : contenido dinámico → Resultado (de Aprobacion)
+     Operador  : no es igual a
+     Derecha   : Rechazar
+
+  ---- Rama "Verdadero" (aprobado) ----
+  9. Acción: "Redactar"
+     Cámbiale el nombre a: Rol
+     Entradas: pestaña Expresión (fx) →
+               if(equals(outputs('Aprobacion')?['body/outcome'], 'Aprobar como Aplicador'), 'Aplicador', 'Visualizador')
+
+  10. Acción: SharePoint → "Obtener elementos"
+      Cámbiale el nombre a: Existe
+      Lista: MON_USUARIOS
+      Consulta de filtro: CORREO eq '[Salidas de Correo]'
+        (escribe  CORREO eq '  luego inserta Salidas de Correo desde contenido dinámico y cierra con  ' )
+      Recuento superior: 1
+
+  11. Acción: "Condición"
+      Izquierda : pestaña Expresión (fx) → length(body('Existe')?['value'])
+      Operador  : es mayor que
+      Derecha   : 0
+
+      -- Verdadero (ya estaba registrado) --
+      12. SharePoint → "Actualizar elemento"
+          Lista : MON_USUARIOS
+          Id    : pestaña Expresión (fx) → first(body('Existe')?['value'])?['ID']
+          Title : Perfil → Nombre para mostrar
+          CORREO: Salidas de Correo
+          ROL   : Salidas de Rol
+          ACTIVO: Sí
+
+      -- Falso (nuevo) --
+      13. SharePoint → "Crear elemento"
+          Lista : MON_USUARIOS
+          Title : Perfil → Nombre para mostrar
+          CORREO: Salidas de Correo
+          ROL   : Salidas de Rol
+          ACTIVO: Sí
+
+      Al crear o actualizar el registro, el Flujo 2 se dispara solo: mete a la persona al grupo
+      y le manda el enlace de la app.
+
+  ---- Rama "Falso" (rechazado) ----
+  14. Office 365 Outlook → "Enviar un correo electrónico (V2)"
+      Para   : Salidas de Correo
+      Asunto : Solicitud de acceso a App Plagicidas
+      Cuerpo : Tu solicitud no fue aprobada. Comentario: [Aprobacion → Comentarios de respuestas]
+
+  Guardar. Prueba: pide a un compañero que llene el formulario. Te llega la aprobación en Teams/Outlook;
+  apruébala y verifica que aparezca en Configuración → Usuarios y que reciba el correo con el enlace.
+
+  Si "Asignado a" queda vacío (aún no hay Administradores en MON_USUARIOS), la aprobación falla:
+  primero regístrate tú como Administrador desde la app.
+
+
+=====================================================================================================
+ORDEN DE IMPLEMENTACIÓN
+=====================================================================================================
+  [ ] 1. Grupo exclusivo creado; tú como propietario y miembro; alias anotado.
+  [ ] 2. Flujo 1 ejecutado → securityEnabled: true   (si da 403 → el comando para IT)
+  [ ] 3. App compartida con el grupo (sin invitación por correo).
+  [ ] 4. Grupo con permiso Editar en el sitio (y en listas con permisos únicos).
+  [ ] 5. Tú registrado en la app como Administrador (Configuración → Usuarios).
+  [ ] 6. Flujo 2 creado y probado con un compañero.
+  [ ] 7. Formulario creado + Flujo 3 creado y probado.
+  [ ] 8. Personas actuales (Paso 0) registradas en MON_USUARIOS.
+  [ ] 9. A las personas nuevas se les envía SOLO el enlace del formulario.
+
+
+=====================================================================================================
+PROBLEMAS FRECUENTES
+=====================================================================================================
+  • "Agregar miembro al grupo" falla siempre (no solo cuando ya era miembro):
+    la conexión de Grupos de Office 365 del flujo no es de un PROPIETARIO del grupo.
+  • La persona sigue viendo "Solicitar acceso" justo después de aprobada: espera 15–30 minutos;
+    la membresía del grupo tarda en propagarse.
+  • Abre la app pero da error al cargar datos: el grupo no tiene permiso en el sitio o en alguna lista
+    con permisos únicos (Paso 3).
+  • El Flujo 2 se dispara dos veces: es normal si el registro se edita dos veces; con YaEraMiembro
+    no se repite la bienvenida.
+  • En la Consulta de filtro el campo se escribe con su nombre interno (CORREO, ROL, ACTIVO) y el
+    texto va entre comillas simples.
