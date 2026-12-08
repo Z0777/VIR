@@ -1,0 +1,45 @@
+- btnDatosAnt:
+    Control: Classic/Button@2.2.0
+    Properties:
+      AlignInContainer: =AlignInContainer.Stretch
+      BorderColor: =RGBA(203, 213, 225, 1)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: =RGBA(255, 255, 255, 1)
+      DisabledColor: =RGBA(148, 163, 184, 1)
+      DisabledFill: =RGBA(229, 231, 235, 1)
+      Fill: =RGBA(21, 128, 61, 1)
+      Font: =Font.'Segoe UI'
+      FontWeight: =FontWeight.Bold
+      Height: =40
+      HoverColor: =RGBA(255, 255, 255, 1)
+      HoverFill: =RGBA(16, 110, 190, 1)
+      LayoutMinHeight: =16
+      LayoutMinWidth: =16
+      OnSelect: |-
+        =Set(varSeccionActiva, "DatosAnt");
+        Set(varPanelAbierto, false);
+        If(IsBlank(varDAIni),
+            Set(varDAUlt, Coalesce(First(Sort(MONITOREO, FECHA, SortOrder.Descending)).FECHA, Today()));
+            With({lun: DateAdd(Date(Year(varDAUlt), Month(varDAUlt), Day(varDAUlt)), 1 - Weekday(varDAUlt, StartOfWeek.Monday), TimeUnit.Days)},
+                Set(varDAIni, DateAdd(lun, -49, TimeUnit.Days));
+                Set(varDAFin, DateAdd(lun, 6, TimeUnit.Days))
+            );
+            Set(varDAPer, "S8");
+            Set(varDATab, "RES");
+            Set(varDAModo, "PROM");
+            Set(varDAPop, false);
+            Set(varDATrunc, false);
+            Clear(colDAAreas);
+            Select(btnDACargar)
+        )
+      PressedColor: =RGBA(255, 255, 255, 1)
+      PressedFill: =RGBA(16, 110, 190, 1)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =12
+      Text: |-
+        ="  Datos anteriores"
+      Width: =Parent.Width - 16

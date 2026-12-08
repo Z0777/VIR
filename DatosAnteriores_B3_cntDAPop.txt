@@ -1,0 +1,289 @@
+- cntDAPop:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      Visible: =varDAPop
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnDAPopFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(229, 231, 235, 1)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varDAPop, false); If(varDAPick = "AREA", Select(btnDAFiltrar))
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =10
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntDAPick:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(Parent.Height - 16, 560)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingBottom: =14
+            PaddingLeft: =14
+            PaddingRight: =14
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =Min(Parent.Width - 16, 440)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =Max(8, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntDAPickHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblDAPickTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          =Switch(varDAPick, "CULT", "Cultivo", "AREA", "Áreas (puedes elegir varias)", "Nave")
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoDAPickCerrar:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varDAPop, false); If(varDAPick = "AREA", Select(btnDAFiltrar))
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - txtDAPickBuscar:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: |-
+                    =""
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  HintText: |-
+                    ="Buscar…"
+                  HoverBorderColor: =RGBA(0, 120, 212, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =11
+            - galDAPick:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =1
+                  Items: |-
+                    =With({lst: Switch(varDAPick,
+                            "CULT", Sort(Distinct(colDABase, Trim(Substitute(CULTIVO, Char(160), " "))), Value),
+                            "AREA", Sort(Distinct(Filter(colDABase, IsBlank(varDACult) || Lower(Trim(Substitute(CULTIVO, Char(160), " "))) = Lower(varDACult)), Trim(AREA)), Value),
+                            Sort(Distinct(Filter(colDABase, (IsBlank(varDACult) || Lower(Trim(Substitute(CULTIVO, Char(160), " "))) = Lower(varDACult)) && (IsEmpty(colDAAreas) || Trim(AREA) in colDAAreas.V)), Trim(NAVE)), Value)
+                        )},
+                        Filter(
+                            ForAll(Sequence(CountRows(lst) + 1, 0) As s,
+                                If(s.Value = 0,
+                                    {V: "", T: Switch(varDAPick, "CULT", "Todos los cultivos", "AREA", "Todas las áreas", "Todas las naves")},
+                                    {V: Index(lst, s.Value).Value, T: Index(lst, s.Value).Value}
+                                )
+                            ),
+                            !IsBlank(T) && (IsBlank(txtDAPickBuscar.Text) || V = "" || txtDAPickBuscar.Text in T)
+                        )
+                    )
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =44
+                Children:
+                  - lblDAPickT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: |-
+                          =If(Switch(varDAPick, "CULT", Coalesce(varDACult, "") = ThisItem.V, "AREA", If(ThisItem.V = "", IsEmpty(colDAAreas), ThisItem.V in colDAAreas.V), Coalesce(varDANave, "") = ThisItem.V), FontWeight.Bold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =11
+                        Text: =ThisItem.T
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - 60
+                        X: =14
+                        Y: =0
+                  - btnDAPickSel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =If(Switch(varDAPick, "CULT", Coalesce(varDACult, "") = ThisItem.V, "AREA", If(ThisItem.V = "", IsEmpty(colDAAreas), ThisItem.V in colDAAreas.V), Coalesce(varDANave, "") = ThisItem.V), RGBA(22, 101, 52, 1), ColorValue(nfCol.Line))
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =ColorValue(nfCol.Ink)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: |-
+                          =If(Switch(varDAPick, "CULT", Coalesce(varDACult, "") = ThisItem.V, "AREA", If(ThisItem.V = "", IsEmpty(colDAAreas), ThisItem.V in colDAAreas.V), Coalesce(varDANave, "") = ThisItem.V), RGBA(22, 101, 52, 0.08), RGBA(0, 0, 0, 0))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight - 6
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: =RGBA(22, 101, 52, 0.05)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Switch(varDAPick,
+                              "CULT",
+                                  Set(varDACult, If(ThisItem.V = "", Blank(), ThisItem.V));
+                                  Clear(colDAAreas);
+                                  Set(varDANave, Blank());
+                                  Set(varDAPop, false);
+                                  Select(btnDAFiltrar),
+                              "AREA",
+                                  If(ThisItem.V = "", Clear(colDAAreas), ThisItem.V in colDAAreas.V, RemoveIf(colDAAreas, V = ThisItem.V), Collect(colDAAreas, {V: ThisItem.V})),
+                              Set(varDANave, If(ThisItem.V = "", Blank(), ThisItem.V));
+                              Set(varDAPop, false);
+                              Select(btnDAFiltrar)
+                          )
+                        PressedColor: =ColorValue(nfCol.Ink)
+                        PressedFill: =RGBA(22, 101, 52, 0.12)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          =""
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =3
+                  - icoDAPickOk:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(22, 101, 52, 1)
+                        Height: =30
+                        HoverColor: =RGBA(22, 101, 52, 1)
+                        HoverFill: =RGBA(0, 0, 0, 0)
+                        Icon: =Icon.Check
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Switch(varDAPick,
+                              "CULT",
+                                  Set(varDACult, If(ThisItem.V = "", Blank(), ThisItem.V));
+                                  Clear(colDAAreas);
+                                  Set(varDANave, Blank());
+                                  Set(varDAPop, false);
+                                  Select(btnDAFiltrar),
+                              "AREA",
+                                  If(ThisItem.V = "", Clear(colDAAreas), ThisItem.V in colDAAreas.V, RemoveIf(colDAAreas, V = ThisItem.V), Collect(colDAAreas, {V: ThisItem.V})),
+                              Set(varDANave, If(ThisItem.V = "", Blank(), ThisItem.V));
+                              Set(varDAPop, false);
+                              Select(btnDAFiltrar)
+                          )
+                        PaddingBottom: =6
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        PaddingTop: =6
+                        Visible: |-
+                          =Switch(varDAPick, "CULT", Coalesce(varDACult, "") = ThisItem.V, "AREA", If(ThisItem.V = "", IsEmpty(colDAAreas), ThisItem.V in colDAAreas.V), Coalesce(varDANave, "") = ThisItem.V)
+                        Width: =30
+                        X: =Parent.TemplateWidth - 42
+                        Y: =7
+            - btnDAPickAplicar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =0
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(22, 101, 52, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(20, 83, 45, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varDAPop, false); Select(btnDAFiltrar)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(20, 83, 45, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="Aplicar áreas"
+                  Visible: |-
+                    =varDAPick = "AREA"

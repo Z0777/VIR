@@ -1,0 +1,232 @@
+SECCIÓN "DATOS ANTERIORES" · HISTORIAL DE LA LISTA MONITOREO
+App: Plagicidas / Planificador (pantalla scrPlanificador) · independiente de todo lo anterior
+============================================================================================
+
+QUÉ ES
+  Una sección propia en el menú, "Datos anteriores", que solo lee la lista MONITOREO.
+  No usa MON_*, APL ni ninguna colección del Análisis actual: tiene sus propios controles (prefijo DA),
+  variables (varDA…) y colecciones (colDA…). El menú Análisis existente queda como está.
+
+HTML O IMÁGENES: QUÉ SE USÓ Y POR QUÉ
+  • El problema de antes no era que fueran imágenes, sino QuickChart: cada gráfica se pedía a un
+    servicio externo (lento, necesita internet y se corta con URLs largas).
+  • El control Texto HTML de Power Apps NO dibuja SVG ni líneas, así que no sirve para gráficas de
+    líneas o barras con ejes.
+  • Por eso:
+      - Gráficas (líneas y barras) → control Imagen con SVG generado dentro de la app: nítido, instantáneo,
+        sin internet, se ajusta al tamaño.
+      - Indicadores, tablas, barras de porcentaje y tabla de calor por área → Texto HTML.
+
+ARCHIVOS
+  DatosAnteriores_Guia.txt                 esta guía
+  DatosAnteriores_B1_btnDatosAnt.txt       botón del menú (1 control)
+  DatosAnteriores_B2_cntDatAnt.txt         la sección completa (75 controles)
+  DatosAnteriores_B3_cntDAPop.txt          popup de selección (12 controles)
+
+
+============================================================================================
+1. ANTES DE PEGAR
+============================================================================================
+  • MONITOREO ya está como origen de datos en la app (lo usa el Análisis actual): no hay que agregar nada.
+  • Configuración → General → Límite de filas de datos: 2000.
+    La sección descarga MONITOREO semana por semana para no perder registros; si una semana tiene
+    2000 o más registros, avisa en pantalla que puede estar incompleta.
+
+
+============================================================================================
+2. PEGAR (3 bloques)
+============================================================================================
+  a) DatosAnteriores_B1_btnDatosAnt.txt → en el árbol selecciona btnMonitoreo (dentro de cntMenu) → Ctrl+V.
+     Debe quedar dentro de cntMenu. Muévelo de lugar con clic derecho → Reordenar.
+  b) DatosAnteriores_B2_cntDatAnt.txt → selecciona cntAnalisis (dentro de cntRoot) → Ctrl+V.
+     Debe quedar dentro de cntRoot, al mismo nivel que cntAnalisis.
+  c) DatosAnteriores_B3_cntDAPop.txt → selecciona la pantalla scrPlanificador → Ctrl+V.
+     Debe quedar a nivel de pantalla y ARRIBA de todo (Reordenar → Traer al frente).
+
+  No se modifica ningún control existente.
+
+
+============================================================================================
+3. BOTÓN DEL MENÚ
+============================================================================================
+  Control   : btnDatosAnt
+  Tipo      : Botón (mismo estilo que los demás botones del menú)
+  Ubicación : scrPlanificador > cntRoot > cntMenu
+  Propiedad : OnSelect  (ya viene en el bloque; en tu sintaxis es:)
+
+Set(varSeccionActiva; "DatosAnt");;
+Set(varPanelAbierto; false);;
+If(IsBlank(varDAIni);
+    Set(varDAUlt; Coalesce(First(Sort(MONITOREO; FECHA; SortOrder.Descending)).FECHA; Today()));;
+    With({lun: DateAdd(Date(Year(varDAUlt); Month(varDAUlt); Day(varDAUlt)); 1 - Weekday(varDAUlt; StartOfWeek.Monday); TimeUnit.Days)};
+        Set(varDAIni; DateAdd(lun; -49; TimeUnit.Days));;
+        Set(varDAFin; DateAdd(lun; 6; TimeUnit.Days))
+    );;
+    Set(varDAPer; "S8");;
+    Set(varDATab; "RES");;
+    Set(varDAModo; "PROM");;
+    Set(varDAPop; false);;
+    Set(varDATrunc; false);;
+    Clear(colDAAreas);;
+    Select(btnDACargar)
+)
+
+  La primera vez busca la fecha del último registro de MONITOREO y muestra las 8 semanas que terminan
+  en esa fecha (así se ve información aunque la lista ya no se llene). Después conserva los filtros.
+
+
+============================================================================================
+4. ESTRUCTURA
+============================================================================================
+  Bloque 2 → scrPlanificador > cntRoot
+  Bloque 3 → scrPlanificador (nivel de pantalla, al frente)
+
+cntDatAnt  [Contenedor]   ← sección nueva, Visible cuando varSeccionActiva = "DatosAnt"
+   cntDAHead  [Contenedor]
+      cntDAHeadTxt  [Contenedor]
+         lblDATit  [Etiqueta]
+         lblDASub  [Etiqueta]
+      galDAModo  [Galería horizontal]   ← Por planta / Total
+         btnDAModo  [Botón]
+      icoDARecargar  [Icono]
+   cntDAFiltros  [Contenedor]   ← cultivo, área, nave, periodo rápido y fechas
+      btnDAPkCult  [Botón]
+      btnDAPkArea  [Botón]
+      btnDAPkNave  [Botón]
+      galDAPer  [Galería horizontal]   ← Semana · 8 semanas · 3 meses · 6 meses · 12 meses
+         btnDAPer  [Botón]
+      dpDAIni  [Selector de fecha]
+      dpDAFin  [Selector de fecha]
+   galDATabs  [Galería horizontal]   ← pestañas
+      btnDATabs  [Botón]
+   lblDAAviso  [Etiqueta]   ← cargando / sin datos / periodo incompleto
+   cntDABody  [Contenedor]   ← contenido de la pestaña
+      cntDARes  [Contenedor]
+         htmlDAKpi  [Texto HTML]   ← 4 indicadores (HTML)
+         cntDAResFila  [Contenedor]
+            cntDAMoscaCard  [Contenedor]
+               lblDAMoscaCardT  [Etiqueta]
+               lblDAMoscaCardS  [Etiqueta]
+               imgDAMosca  [Imagen]   ← línea SVG
+            cntDATripsCard  [Contenedor]
+               lblDATripsCardT  [Etiqueta]
+               lblDATripsCardS  [Etiqueta]
+               imgDATrips  [Imagen]   ← línea SVG + promedio
+         cntDATablaCard  [Contenedor]
+            lblDATablaT  [Etiqueta]
+            lblDATablaS  [Etiqueta]
+            htmlDATabla  [Texto HTML]   ← tabla con barras de % (HTML)
+      cntDAPla  [Contenedor]
+         cntDAMayCard  [Contenedor]
+            lblDAMayCardT  [Etiqueta]
+            lblDAMayCardS  [Etiqueta]
+            imgDAPlaMay  [Imagen]   ← barras SVG
+         cntDAMenCard  [Contenedor]
+            lblDAMenCardT  [Etiqueta]
+            lblDAMenCardS  [Etiqueta]
+            imgDAPlaMen  [Imagen]   ← barras SVG
+      cntDAEnf  [Contenedor]
+         cntDAEnfCard  [Contenedor]
+            lblDAEnfCardT  [Etiqueta]
+            lblDAEnfCardS  [Etiqueta]
+            imgDAEnf  [Imagen]   ← barras SVG
+         cntDAEnfFila  [Contenedor]
+            cntDAVirCard  [Contenedor]
+               lblDAVirCardT  [Etiqueta]
+               lblDAVirCardS  [Etiqueta]
+               imgDAVir  [Imagen]   ← barras SVG
+            cntDAMarCard  [Contenedor]
+               lblDAMarCardT  [Etiqueta]
+               lblDAMarCardS  [Etiqueta]
+               imgDAMar  [Imagen]   ← barras SVG
+      cntDAArea  [Contenedor]
+         lblDAAreaT  [Etiqueta]
+         lblDAAreaS  [Etiqueta]
+         cntDAAreaScroll  [Contenedor]
+            htmlDAArea  [Texto HTML]   ← tabla de calor área × plaga (HTML)
+      cntDAObs  [Contenedor]
+         cntDAObsHead  [Contenedor]
+            lblDAObsTit  [Etiqueta]
+            txtDAObsBuscar  [Entrada de texto]
+         galDAObs  [Galería vertical]   ← observaciones
+            lblDAObsF  [Etiqueta]
+            lblDAObsT  [Etiqueta]
+            recDAObsSep  [Rectángulo]
+   cntDAAux  [Contenedor]   ← botones auxiliares ocultos
+      btnDACargar  [Botón]   ← descarga MONITOREO por semanas (delegable)
+      btnDAFiltrar  [Botón]   ← aplica cultivo/área/nave y agrupa
+      btnDAGraf  [Botón]   ← prepara datos de gráficas (por planta / total)
+
+cntDAPop  [Contenedor (manual)]   ← popup de selección
+   btnDAPopFondo  [Botón]
+   cntDAPick  [Contenedor]
+      cntDAPickHead  [Contenedor]
+         lblDAPickTit  [Etiqueta]
+         icoDAPickCerrar  [Icono]
+      txtDAPickBuscar  [Entrada de texto]
+      galDAPick  [Galería vertical]   ← opciones (áreas: selección múltiple)
+         lblDAPickT  [Etiqueta]
+         btnDAPickSel  [Botón]
+         icoDAPickOk  [Icono]
+      btnDAPickAplicar  [Botón]
+
+
+============================================================================================
+5. QUÉ MUESTRA
+============================================================================================
+  Barra: Cultivo, Área (varias a la vez), Nave — todos en popup —, periodo rápido (Semana, 8 semanas,
+  3 meses, 6 meses, 12 meses, contados hasta el último registro) y fechas Desde / Hasta.
+  Interruptor "Por planta / Total":
+    • Por planta = individuos ÷ plantas muestreadas (compara días con distinto número de muestras).
+      En virus y marchitez = % de plantas.
+    • Total = suma como en las gráficas anteriores.
+  Si el rango pasa de 62 días, las gráficas se agrupan por semana; si no, por día.
+
+  Pestañas:
+    Resumen ............. Plantas muestreadas, áreas, plaga principal y % de plantas con virus;
+                          Mosca blanca (línea); Trips (línea con promedio del periodo);
+                          tabla de todas las plagas y enfermedades: total, por planta y % de plantas con
+                          presencia (con barra).
+    Plagas .............. Plagas mayores (Trips, Mosca) y plagas menores (ácaro, araña, fungus gnat,
+                          gusano, picudo, pulgón).
+    Enfermedades y virus  Alternaria, cenicilla, cladosporium, mildiu, phytophthora; plantas con virus;
+                          plantas con marchitez.
+    Por área ............ Tabla de calor área × plaga (por planta muestreada).
+    Observaciones ....... Lista con fecha, área y nave, con buscador.
+
+  Las gráficas de Mosca y Virus antes iban juntas en una sola imagen; ahora van separadas porque usan
+  escalas distintas (individuos contra plantas) y en una misma gráfica una de las dos se veía aplastada.
+
+
+============================================================================================
+6. RENDIMIENTO
+============================================================================================
+  • Descarga solo el periodo elegido, por semanas y con filtro delegable por FECHA.
+  • Cambiar cultivo, área, nave o "Por planta / Total" NO vuelve a descargar: recalcula en memoria.
+  • Solo se dibuja la pestaña visible.
+
+
+============================================================================================
+7. PRUEBAS
+============================================================================================
+  [ ] Menú → Datos anteriores: aparece el periodo de 8 semanas hasta el último registro.
+  [ ] Cultivo → elegir uno: cambian indicadores, gráficas y tablas sin esperar descarga.
+  [ ] Área → marcar 2 áreas → Aplicar áreas: el botón dice "Áreas (2)".
+  [ ] 12 meses: las gráficas pasan a semanas (S1, S2…).
+  [ ] Total / Por planta: cambian las escalas de las gráficas.
+  [ ] Por área: la tabla se desliza a la derecha en tabletas pequeñas.
+  [ ] Observaciones: buscar una palabra filtra la lista.
+  [ ] Programación, Costos, Análisis, Monitoreo y Virosis funcionan igual.
+
+
+============================================================================================
+8. SI ALGO NO SALE
+============================================================================================
+  • Columnas en rojo en btnDAFiltrar: el nombre de alguna columna de MONITOREO es distinto en tu lista
+    (se usaron los mismos nombres que en btnAplicarFiltrosMonitoreo: MOSCA, TRIPS, 'ARAÑA ROJA',
+    'ACARO BLANCO', 'FUNGUS GNAT', 'GUSANO-LARVA', 'PICUDO DEL CHILE', PULGON, ALTERNARIA, CENICILLA,
+    'CLADOSPORIUM-CURVULARIA', MILDIW, PHYTOPHTHORA, 'PLANTAS CON SINTOMAS DE VIRUS -GEMINIVIRUS',
+    'PLANTAS CON MARCHITEZ GENERALIZADA', además de CULTIVO, AREA, NAVE, FECHA y OBSERVACIONES).
+  • Aviso de periodo incompleto: reduce el rango o filtra; el límite de filas debe ser 2000.
+  • Una imagen se ve recortada: propiedad ImagePosition = ImagePosition.Fit.
+  • El popup aparece detrás: cntDAPop debe estar arriba de todo en el árbol.

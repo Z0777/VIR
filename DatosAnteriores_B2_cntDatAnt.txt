@@ -1,0 +1,1543 @@
+- cntDatAnt:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: =ColorValue(nfCol.Bg)
+      FillPortions: =1
+      Height: =Parent.Height
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      LayoutOverflowY: =LayoutOverflow.Hide
+      PaddingBottom: =8
+      PaddingLeft: =nfPad
+      PaddingRight: =nfPad
+      PaddingTop: =8
+      Visible: |-
+        =varSeccionActiva = "DatosAnt"
+    Children:
+      - cntDAHead:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =46
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+          Children:
+            - cntDAHeadTxt:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =44
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblDATit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =If(App.Width < 600, 13, 16)
+                        Text: |-
+                          ="Datos anteriores"
+                        VerticalAlign: =VerticalAlign.Middle
+                  - lblDASub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        Height: =18
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          ="Lista MONITOREO · " & Text(varDAIni, "dd/mm/yyyy") & " – " & Text(varDAFin, "dd/mm/yyyy") & If(varDAAgr = "SEM", " · por semana", " · por día") & " · último registro " & Text(varDAUlt, "dd/mm/yyyy")
+                        VerticalAlign: =VerticalAlign.Middle
+            - galDAModo:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =34
+                  Items: |-
+                    =Table({Cod: "PROM", Txt: "Por planta"}, {Cod: "TOT", Txt: "Total"})
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Self.Width / 2
+                  Width: =200
+                Children:
+                  - btnDAModo:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =If(varDAModo = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(varDAModo = ThisItem.Cod, RGBA(20, 83, 45, 1), RGBA(255, 255, 255, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(varDAModo = ThisItem.Cod, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight - 4
+                        HoverColor: =If(varDAModo = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(20, 83, 45, 1))
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varDAModo, ThisItem.Cod); Select(btnDAGraf)
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: =ThisItem.Txt
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =2
+            - icoDARecargar:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(20, 83, 45, 1)
+                  FillPortions: =0
+                  Height: =40
+                  HoverColor: =RGBA(22, 101, 52, 1)
+                  HoverFill: =RGBA(22, 101, 52, 0.08)
+                  Icon: =Icon.Reload
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: =Select(btnDACargar)
+                  PaddingBottom: =10
+                  PaddingLeft: =10
+                  PaddingRight: =10
+                  PaddingTop: =10
+                  Tooltip: |-
+                    ="Volver a cargar"
+                  Width: =40
+      - cntDAFiltros:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =If(App.Width < 700, 214, If(App.Width < 1400, 88, 42))
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =6
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutWrap: =true
+          Children:
+            - btnDAPkCult:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Left
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varDAPick, "CULT"); Reset(txtDAPickBuscar); Set(varDAPop, true)
+                  PaddingLeft: =10
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =Coalesce(varDACult, "Cultivo: todos") & "  ▾"
+                  Width: =If(App.Width < 700, (Parent.Width - 12) / 3, 150)
+            - btnDAPkArea:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Left
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varDAPick, "AREA"); Reset(txtDAPickBuscar); Set(varDAPop, true)
+                  PaddingLeft: =10
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =If(IsEmpty(colDAAreas), "Área: todas", "Áreas (" & CountRows(colDAAreas) & ")") & "  ▾"
+                  Width: =If(App.Width < 700, (Parent.Width - 12) / 3, 140)
+            - btnDAPkNave:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Left
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =38
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varDAPick, "NAVE"); Reset(txtDAPickBuscar); Set(varDAPop, true)
+                  PaddingLeft: =10
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =Coalesce(varDANave, "Nave: todas") & "  ▾"
+                  Width: =If(App.Width < 700, (Parent.Width - 12) / 3, 130)
+            - galDAPer:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =38
+                  Items: |-
+                    =Table({Cod: "S1", Txt: "Semana"}, {Cod: "S8", Txt: "8 semanas"}, {Cod: "M3", Txt: "3 meses"}, {Cod: "M6", Txt: "6 meses"}, {Cod: "A1", Txt: "12 meses"})
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Self.Width / 5
+                  Width: =If(App.Width < 700, Parent.Width, 430)
+                Children:
+                  - btnDAPer:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =If(varDAPer = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(229, 231, 235, 1)
+                        Fill: =If(varDAPer = ThisItem.Cod, RGBA(20, 83, 45, 1), RGBA(255, 255, 255, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(varDAPer = ThisItem.Cod, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight - 4
+                        HoverColor: =If(varDAPer = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(20, 83, 45, 1))
+                        HoverFill: =RGBA(240, 253, 244, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =With({lun: DateAdd(Date(Year(varDAUlt), Month(varDAUlt), Day(varDAUlt)), 1 - Weekday(varDAUlt, StartOfWeek.Monday), TimeUnit.Days)},
+                              Set(varDAIni, Switch(ThisItem.Cod, "S1", lun, "S8", DateAdd(lun, -49, TimeUnit.Days), "M3", DateAdd(lun, -91, TimeUnit.Days), "M6", DateAdd(lun, -182, TimeUnit.Days), DateAdd(lun, -364, TimeUnit.Days)));
+                              Set(varDAFin, DateAdd(lun, 6, TimeUnit.Days))
+                          );
+                          Set(varDAPer, ThisItem.Cod);
+                          Reset(dpDAIni);
+                          Reset(dpDAFin);
+                          Select(btnDACargar)
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(240, 253, 244, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: =ThisItem.Txt
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =2
+            - dpDAIni:
+                Control: ModernDatePicker@1.0.2
+                Properties:
+                  DefaultDate: =varDAIni
+                  FillPortions: =0
+                  Format: |-
+                    ="dd/mm/yyyy"
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnChange: |-
+                    =If(!IsBlank(Self.SelectedDate),
+                        If(Self.SelectedDate > varDAFin,
+                            Notify("La fecha Desde no puede ser mayor que Hasta", NotificationType.Warning); Reset(Self),
+                            Set(varDAIni, Self.SelectedDate); Set(varDAPer, ""); Select(btnDACargar)
+                        )
+                    )
+                  Placeholder: |-
+                    ="Desde"
+                  Width: =128
+            - dpDAFin:
+                Control: ModernDatePicker@1.0.2
+                Properties:
+                  DefaultDate: =varDAFin
+                  FillPortions: =0
+                  Format: |-
+                    ="dd/mm/yyyy"
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnChange: |-
+                    =If(!IsBlank(Self.SelectedDate),
+                        If(Self.SelectedDate < varDAIni,
+                            Notify("La fecha Hasta no puede ser menor que Desde", NotificationType.Warning); Reset(Self),
+                            Set(varDAFin, Self.SelectedDate); Set(varDAPer, ""); Select(btnDACargar)
+                        )
+                    )
+                  Placeholder: |-
+                    ="Hasta"
+                  Width: =128
+      - galDATabs:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+          Properties:
+            BorderStyle: =BorderStyle.None
+            FillPortions: =0
+            Height: =36
+            Items: |-
+              =Table({Cod: "RES", Txt: "Resumen"}, {Cod: "PLA", Txt: "Plagas"}, {Cod: "ENF", Txt: "Enfermedades y virus"}, {Cod: "AREA", Txt: "Por área"}, {Cod: "OBS", Txt: "Observaciones"})
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =If(App.Width < 600, 130, 170)
+          Children:
+            - btnDATabs:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =0
+                  Color: =If(varDATab = ThisItem.Cod, RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =If(varDATab = ThisItem.Cod, RGBA(22, 101, 52, 1), RGBA(229, 231, 235, 1))
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =Parent.TemplateHeight
+                  HoverColor: =If(varDATab = ThisItem.Cod, RGBA(255, 255, 255, 1), ColorValue(nfCol.Ink))
+                  HoverFill: =If(varDATab = ThisItem.Cod, RGBA(20, 83, 45, 1), RGBA(209, 213, 219, 1))
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: =Set(varDATab, ThisItem.Cod)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(20, 83, 45, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: =ThisItem.Txt
+                  Width: =Parent.TemplateWidth - 4
+                  X: =0
+                  Y: =0
+      - lblDAAviso:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(varDATrunc, RGBA(180, 83, 9, 1), ColorValue(nfCol.Muted))
+            Fill: =If(varDATrunc, RGBA(254, 243, 199, 1), RGBA(0, 0, 0, 0))
+            FillPortions: =0
+            Font: =Font.'Segoe UI'
+            Height: =32
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingLeft: =8
+            Size: =10
+            Text: |-
+              =If(varDACargando, "Cargando registros de MONITOREO…",
+                  varDATrunc, "Atención: alguna semana del periodo tiene 2000 registros o más y puede estar incompleta. Reduce el rango o revisa el límite de filas de datos.",
+                  IsEmpty(colDAFilt), "Sin registros para los filtros seleccionados.", "")
+            VerticalAlign: =VerticalAlign.Middle
+            Visible: |-
+              =varDACargando || varDATrunc || IsEmpty(colDAFilt)
+            Wrap: =true
+      - cntDABody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutOverflowY: |-
+              =If(varDATab = "OBS", LayoutOverflow.Hide, LayoutOverflow.Scroll)
+          Children:
+            - cntDARes:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(App.Width < 700, 180, 92) + If(App.Width < 1000, 668, 330) + 520 + 16
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: |-
+                    =varDATab = "RES"
+                Children:
+                  - htmlDAKpi:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        Height: =If(App.Width < 700, 180, 92)
+                        HtmlText: |-
+                          =With({n: CountRows(colDAFilt), dias: CountRows(Distinct(colDAFilt, Text(FECHA, "yyyymmdd"))), ar: CountRows(Distinct(colDAFilt, Trim(AREA))),
+                                top: First(SortByColumns(AddColumns(Filter(colDARes, G = "Plaga"), Prom, Tot / Max(1, N)), "Prom", SortOrder.Descending)),
+                                vir: LookUp(colDARes, A = "Virus")},
+                          "<div style='display:flex;flex-wrap:wrap;gap:8px;font-family:Segoe UI,Arial'>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
+                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Plantas muestreadas</div>" &
+                              "<div style='font-size:22px;font-weight:700;color:" & "#0F172A" & "'>" & Text(n, "#,##0") & "</div>" &
+                              "<div style='font-size:10px;color:#94A3B8'>" & dias & " días con muestreo" & "</div></div>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
+                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Áreas</div>" &
+                              "<div style='font-size:22px;font-weight:700;color:" & "#0F172A" & "'>" & ar & "</div>" &
+                              "<div style='font-size:10px;color:#94A3B8'>" & If(IsEmpty(colDAAreas), "todas las áreas", CountRows(colDAAreas) & " elegidas") & "</div></div>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
+                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Plaga principal</div>" &
+                              "<div style='font-size:22px;font-weight:700;color:" & "#B45309" & "'>" & If(n = 0 || top.Prom = 0, "—", top.P) & "</div>" &
+                              "<div style='font-size:10px;color:#94A3B8'>" & If(n = 0 || top.Prom = 0, "sin presencia", Text(top.Prom, "0.00") & " individuos por planta") & "</div></div>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
+                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Plantas con virus</div>" &
+                              "<div style='font-size:22px;font-weight:700;color:" & If(n > 0 && vir.Tot / n >= 0.05, "#B91C1C", "#15803D") & "'>" & If(n = 0, "—", Text(vir.Tot / n * 100, "0.0") & " %") & "</div>" &
+                              "<div style='font-size:10px;color:#94A3B8'>" & Text(vir.Tot, "#,##0") & " plantas con síntomas" & "</div></div>" & "</div>")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                  - cntDAResFila:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width < 1000, 2 * 330 + 8, 330)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =If(App.Width < 1000, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - cntDAMoscaCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              Height: =330
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =10
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =10
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                            Children:
+                              - lblDAMoscaCardT:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Ink)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =22
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =12
+                                    Text: |-
+                                      ="Mosca blanca"
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - lblDAMoscaCardS:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Muted)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    Height: =18
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =9
+                                    Text: |-
+                                      =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - imgDAMosca:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    FillPortions: =1
+                                    Image: |-
+                                      =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Mosca), 0), 0)},
+                                      With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                      "data:image/svg+xml;utf8," & EncodeUrl(
+                                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#7A5C0A'/><text x='68' y='16' fill='#334155'>Mosca blanca</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                      If(n = 0,
+                                          "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                          "<polyline fill='none' stroke='#7A5C0A' stroke-width='2' stroke-linejoin='round' points='" & Concat(colDAG, Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "," & Text(244 - 214 * Mosca / mx, "[$-en-US]0.0"), " ") & "'/>" &
+                                          If(n <= 45, Concat(colDAG, "<circle cx='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' cy='" & Text(244 - 214 * Mosca / mx, "[$-en-US]0.0") & "' r='3' fill='#7A5C0A' stroke='white' stroke-width='1'/>"), "") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                      ) & "</svg>")))
+                                    ImagePosition: =ImagePosition.Fit
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                        - cntDATripsCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              Height: =330
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =10
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =10
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                            Children:
+                              - lblDATripsCardT:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Ink)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =22
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =12
+                                    Text: |-
+                                      ="Trips"
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - lblDATripsCardS:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Muted)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    Height: =18
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =9
+                                    Text: |-
+                                      =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados") & " · línea punteada = promedio del periodo"
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - imgDATrips:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    FillPortions: =1
+                                    Image: |-
+                                      =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Trips), 0), 0)},
+                                      With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                      "data:image/svg+xml;utf8," & EncodeUrl(
+                                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#B5541A'/><text x='68' y='16' fill='#334155'>Trips</text><line x1='107.5' x2='121.5' y1='12' y2='12' stroke='#111827' stroke-width='2' stroke-dasharray='4 3'/><text x='125.5' y='16' fill='#334155'>Promedio del periodo</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                      If(n = 0,
+                                          "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                          "<polyline fill='none' stroke='#B5541A' stroke-width='2' stroke-linejoin='round' points='" & Concat(colDAG, Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "," & Text(244 - 214 * Trips / mx, "[$-en-US]0.0"), " ") & "'/>" &
+                                          If(n <= 45, Concat(colDAG, "<circle cx='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' cy='" & Text(244 - 214 * Trips / mx, "[$-en-US]0.0") & "' r='3' fill='#B5541A' stroke='white' stroke-width='1'/>"), "") &
+                                          With({av: Average(colDAG, Trips)}, "<line x1='60' x2='660' y1='" & Text(244 - 214 * av / mx, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * av / mx, "[$-en-US]0.0") & "' stroke='#111827' stroke-width='1.5' stroke-dasharray='6 4'/>" & "<text x='656' y='" & Text(244 - 214 * av / mx - 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#111827' font-size='10'>Promedio " & Text(av, If(mx < 10, "0.00", "0")) & "</text>") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                      ) & "</svg>")))
+                                    ImagePosition: =ImagePosition.Fit
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                  - cntDATablaCard:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =520
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =6
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =10
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        PaddingTop: =10
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                      Children:
+                        - lblDATablaT:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: |-
+                                ="Resumen por plaga y enfermedad"
+                              VerticalAlign: =VerticalAlign.Middle
+                        - lblDATablaS:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                ="Total, promedio por planta muestreada y % de plantas con presencia en el periodo"
+                              VerticalAlign: =VerticalAlign.Middle
+                        - htmlDATabla:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,Arial;font-size:12px;color:#0F172A'><table style='border-collapse:collapse;width:100%'>" &
+                                "<tr style='color:#64748B;text-align:left'><th style='padding:5px 6px'>Plaga / enfermedad</th><th style='padding:5px 6px;text-align:right'>Total</th><th style='padding:5px 6px;text-align:right'>Por planta</th><th style='padding:5px 6px'>Plantas con presencia</th></tr>" &
+                                Concat(Sort(colDARes, O),
+                                    "<tr style='border-top:1px solid #F1F5F9'><td style='padding:5px 6px;white-space:nowrap'><span style='display:inline-block;width:9px;height:9px;border-radius:2px;background:" & C & ";margin-right:6px'></span>" & P &
+                                    "<span style='color:#94A3B8;font-size:10px'> · " & G & "</span></td>" &
+                                    "<td style='padding:5px 6px;text-align:right'>" & Text(Tot, "#,##0") & "</td>" &
+                                    "<td style='padding:5px 6px;text-align:right'><b>" & If(N = 0, "—", Text(Tot / N, "0.00")) & "</b></td>" &
+                                    "<td style='padding:5px 6px'><div style='display:flex;align-items:center;gap:6px'><div style='width:140px;height:10px;background:#F1F5F9;border-radius:5px'>" &
+                                    "<div style='height:10px;border-radius:5px;background:" & C & ";width:" & Text(If(N = 0, 0, Min(100, Pos / N * 100)), "[$-en-US]0") & "%'></div></div>" &
+                                    "<span>" & If(N = 0, "—", Text(Pos / N * 100, "0.0") & " %") & "</span></div></td></tr>"
+                                ) & "</table></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+            - cntDAPla:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =688
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: |-
+                    =varDATab = "PLA"
+                Children:
+                  - cntDAMayCard:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =1
+                        Height: =340
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =6
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =10
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        PaddingTop: =10
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                      Children:
+                        - lblDAMayCardT:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: |-
+                                ="Plagas mayores"
+                              VerticalAlign: =VerticalAlign.Middle
+                        - lblDAMayCardS:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                              VerticalAlign: =VerticalAlign.Middle
+                        - imgDAPlaMay:
+                            Control: Image@2.2.3
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              FillPortions: =1
+                              Image: |-
+                                =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Trips), 0), Coalesce(Max(colDAG, Mosca), 0))},
+                                With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                "data:image/svg+xml;utf8," & EncodeUrl(
+                                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#B5541A'/><text x='68' y='16' fill='#334155'>Trips</text><rect x='107.5' y='6' width='12' height='12' rx='2' fill='#7A5C0A'/><text x='125.5' y='16' fill='#334155'>Mosca blanca</text>" &
+                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                If(n = 0,
+                                    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 2, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Trips / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 2 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Trips / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#B5541A'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 2, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Mosca / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 2 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Mosca / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#7A5C0A'/>") &
+                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                ) & "</svg>")))
+                              ImagePosition: =ImagePosition.Fit
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                  - cntDAMenCard:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =1
+                        Height: =340
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =6
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =10
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        PaddingTop: =10
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                      Children:
+                        - lblDAMenCardT:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: |-
+                                ="Plagas menores"
+                              VerticalAlign: =VerticalAlign.Middle
+                        - lblDAMenCardS:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                              VerticalAlign: =VerticalAlign.Middle
+                        - imgDAPlaMen:
+                            Control: Image@2.2.3
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              FillPortions: =1
+                              Image: |-
+                                =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, AcaroBlanco), 0), Coalesce(Max(colDAG, AranaRoja), 0), Coalesce(Max(colDAG, FungusGnat), 0), Coalesce(Max(colDAG, Gusano), 0), Coalesce(Max(colDAG, Picudo), 0), Coalesce(Max(colDAG, Pulgon), 0))},
+                                With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                "data:image/svg+xml;utf8," & EncodeUrl(
+                                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Ácaro blanco</text><rect x='151.6' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='169.6' y='16' fill='#334155'>Araña roja</text><rect x='240.6' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='258.6' y='16' fill='#334155'>Fungus gnat</text><rect x='335.9' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='353.9' y='16' fill='#334155'>Gusano / larva</text><rect x='50' y='22' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='68' y='32' fill='#334155'>Picudo del chile</text><rect x='176.8' y='22' width='12' height='12' rx='2' fill='#6A1B9A'/><text x='194.8' y='32' fill='#334155'>Pulgón</text>" &
+                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                If(n = 0,
+                                    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 198 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * AcaroBlanco / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * AcaroBlanco / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5BA33B'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * AranaRoja / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * AranaRoja / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#2E3A87'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 2 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * FungusGnat / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * FungusGnat / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#B08D1E'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 3 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Gusano / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Gusano / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#7B1E24'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 4 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Picudo / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Picudo / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5DA9E9'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 5 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Pulgon / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Pulgon / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#6A1B9A'/>") &
+                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                ) & "</svg>")))
+                              ImagePosition: =ImagePosition.Fit
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+            - cntDAEnf:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =340 + 8 + If(App.Width < 1000, 668, 330)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: |-
+                    =varDATab = "ENF"
+                Children:
+                  - cntDAEnfCard:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =1
+                        Height: =340
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =6
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =10
+                        PaddingLeft: =10
+                        PaddingRight: =10
+                        PaddingTop: =10
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                      Children:
+                        - lblDAEnfCardT:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: |-
+                                ="Enfermedades"
+                              VerticalAlign: =VerticalAlign.Middle
+                        - lblDAEnfCardS:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                              VerticalAlign: =VerticalAlign.Middle
+                        - imgDAEnf:
+                            Control: Image@2.2.3
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              FillPortions: =1
+                              Image: |-
+                                =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Alternaria), 0), Coalesce(Max(colDAG, Cenicilla), 0), Coalesce(Max(colDAG, Cladosporium), 0), Coalesce(Max(colDAG, Mildiu), 0), Coalesce(Max(colDAG, Phytophthora), 0))},
+                                With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                "data:image/svg+xml;utf8," & EncodeUrl(
+                                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Alternaria</text><rect x='139.0' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='157.0' y='16' fill='#334155'>Cenicilla</text><rect x='221.7' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='239.7' y='16' fill='#334155'>Cladosporium / Curvularia</text><rect x='405.2' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='423.2' y='16' fill='#334155'>Mildiu</text><rect x='50' y='22' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='68' y='32' fill='#334155'>Phytophthora</text>" &
+                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                If(n = 0,
+                                    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 198 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Alternaria / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Alternaria / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5BA33B'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Cenicilla / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Cenicilla / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#2E3A87'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 2 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Cladosporium / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Cladosporium / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#B08D1E'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 3 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Mildiu / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Mildiu / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#7B1E24'/>") &
+                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 4 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Phytophthora / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Phytophthora / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5DA9E9'/>") &
+                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                ) & "</svg>")))
+                              ImagePosition: =ImagePosition.Fit
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                  - cntDAEnfFila:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width < 1000, 2 * 330 + 8, 330)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =If(App.Width < 1000, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - cntDAVirCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              Height: =330
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =10
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =10
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                            Children:
+                              - lblDAVirCardT:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Ink)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =22
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =12
+                                    Text: |-
+                                      ="Plantas con síntomas de virus (geminivirus)"
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - lblDAVirCardS:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Muted)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    Height: =18
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =9
+                                    Text: |-
+                                      =If(varDAModo = "PROM", "% de plantas muestreadas", "Número de plantas")
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - imgDAVir:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    FillPortions: =1
+                                    Image: |-
+                                      =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Virus), 0), 0)},
+                                      With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                      "data:image/svg+xml;utf8," & EncodeUrl(
+                                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#C2410C'/><text x='68' y='16' fill='#334155'>Plantas con virus (GV)</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "% de plantas", "plantas") & "</text>" &
+                                      If(n = 0,
+                                          "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                          Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 1, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Virus / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 1 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Virus / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#C2410C'/>") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                      ) & "</svg>")))
+                                    ImagePosition: =ImagePosition.Fit
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                        - cntDAMarCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              Height: =330
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =10
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =10
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                            Children:
+                              - lblDAMarCardT:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Ink)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =22
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =12
+                                    Text: |-
+                                      ="Plantas con marchitez generalizada"
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - lblDAMarCardS:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(nfCol.Muted)
+                                    FillPortions: =0
+                                    Font: =Font.'Segoe UI'
+                                    Height: =18
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =9
+                                    Text: |-
+                                      =If(varDAModo = "PROM", "% de plantas muestreadas", "Número de plantas")
+                                    VerticalAlign: =VerticalAlign.Middle
+                              - imgDAMar:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    FillPortions: =1
+                                    Image: |-
+                                      =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Marchitez), 0), 0)},
+                                      With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
+                                      "data:image/svg+xml;utf8," & EncodeUrl(
+                                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#475569'/><text x='68' y='16' fill='#334155'>Plantas con marchitez</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "% de plantas", "plantas") & "</text>" &
+                                      If(n = 0,
+                                          "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
+                                          Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 1, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Marchitez / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 1 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Marchitez / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#475569'/>") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                      ) & "</svg>")))
+                                    ImagePosition: =ImagePosition.Fit
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+            - cntDAArea:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line)
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =90 + 30 * Max(1, CountRows(colDAArea) + 1) + 30
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =10
+                  PaddingLeft: =10
+                  PaddingRight: =10
+                  PaddingTop: =10
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: |-
+                    =varDATab = "AREA"
+                Children:
+                  - lblDAAreaT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =12
+                        Text: |-
+                          ="Comparación por área"
+                        VerticalAlign: =VerticalAlign.Middle
+                  - lblDAAreaS:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        Height: =18
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          ="Promedio por planta muestreada en cada área · desliza a la derecha en pantallas pequeñas"
+                        VerticalAlign: =VerticalAlign.Middle
+                  - cntDAAreaScroll:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowX: =LayoutOverflow.Scroll
+                      Children:
+                        - htmlDAArea:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Font: =Font.'Segoe UI'
+                              HtmlText: |-
+                                =With({xMosca: Max(0.000001, Max(colDAArea, Mosca / Max(1, Muestras))), xTrips: Max(0.000001, Max(colDAArea, Trips / Max(1, Muestras))), xAranaRoja: Max(0.000001, Max(colDAArea, AranaRoja / Max(1, Muestras))), xAcaroBlanco: Max(0.000001, Max(colDAArea, AcaroBlanco / Max(1, Muestras))), xFungusGnat: Max(0.000001, Max(colDAArea, FungusGnat / Max(1, Muestras))), xGusano: Max(0.000001, Max(colDAArea, Gusano / Max(1, Muestras))), xPicudo: Max(0.000001, Max(colDAArea, Picudo / Max(1, Muestras))), xPulgon: Max(0.000001, Max(colDAArea, Pulgon / Max(1, Muestras))), xAlternaria: Max(0.000001, Max(colDAArea, Alternaria / Max(1, Muestras))), xCenicilla: Max(0.000001, Max(colDAArea, Cenicilla / Max(1, Muestras))), xCladosporium: Max(0.000001, Max(colDAArea, Cladosporium / Max(1, Muestras))), xMildiu: Max(0.000001, Max(colDAArea, Mildiu / Max(1, Muestras))), xPhytophthora: Max(0.000001, Max(colDAArea, Phytophthora / Max(1, Muestras))), xVirus: Max(0.000001, Max(colDAArea, Virus / Max(1, Muestras))), xMarchitez: Max(0.000001, Max(colDAArea, Marchitez / Max(1, Muestras)))},
+                                "<div style='font-family:Segoe UI,Arial;font-size:11px;color:#0F172A'><table style='border-collapse:collapse;width:100%'><tr style='color:#64748B'><th style='text-align:left;padding:4px 6px'>Área</th><th style='padding:4px 3px'>Plantas</th>" & "<th style='padding:4px 3px'>Mosca</th>" & "<th style='padding:4px 3px'>Trips</th>" & "<th style='padding:4px 3px'>Araña</th>" & "<th style='padding:4px 3px'>Ácaro</th>" & "<th style='padding:4px 3px'>Fungus</th>" & "<th style='padding:4px 3px'>Gusano</th>" & "<th style='padding:4px 3px'>Picudo</th>" & "<th style='padding:4px 3px'>Pulgón</th>" & "<th style='padding:4px 3px'>Altern.</th>" & "<th style='padding:4px 3px'>Cenic.</th>" & "<th style='padding:4px 3px'>Clados.</th>" & "<th style='padding:4px 3px'>Mildiu</th>" & "<th style='padding:4px 3px'>Phyto.</th>" & "<th style='padding:4px 3px'>Virus %</th>" & "<th style='padding:4px 3px'>Marchit. %</th>" & "</tr>" &
+                                Concat(colDAArea, "<tr><td style='padding:4px 6px;white-space:nowrap;font-weight:600'>" & AREA & "</td><td style='text-align:center;padding:4px 3px;color:#64748B'>" & Muestras & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Mosca = 0, "#F8FAFC", Mosca / Max(1, Muestras) / xMosca <= 0.25, "#FFEDD5", Mosca / Max(1, Muestras) / xMosca <= 0.5, "#FED7AA", Mosca / Max(1, Muestras) / xMosca <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Mosca = 0, "·", Text(Mosca / Max(1, Muestras), If(Mosca / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Trips = 0, "#F8FAFC", Trips / Max(1, Muestras) / xTrips <= 0.25, "#FFEDD5", Trips / Max(1, Muestras) / xTrips <= 0.5, "#FED7AA", Trips / Max(1, Muestras) / xTrips <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Trips = 0, "·", Text(Trips / Max(1, Muestras), If(Trips / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(AranaRoja = 0, "#F8FAFC", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.25, "#FFEDD5", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.5, "#FED7AA", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(AranaRoja = 0, "·", Text(AranaRoja / Max(1, Muestras), If(AranaRoja / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(AcaroBlanco = 0, "#F8FAFC", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.25, "#FFEDD5", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.5, "#FED7AA", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(AcaroBlanco = 0, "·", Text(AcaroBlanco / Max(1, Muestras), If(AcaroBlanco / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(FungusGnat = 0, "#F8FAFC", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.25, "#FFEDD5", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.5, "#FED7AA", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(FungusGnat = 0, "·", Text(FungusGnat / Max(1, Muestras), If(FungusGnat / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Gusano = 0, "#F8FAFC", Gusano / Max(1, Muestras) / xGusano <= 0.25, "#FFEDD5", Gusano / Max(1, Muestras) / xGusano <= 0.5, "#FED7AA", Gusano / Max(1, Muestras) / xGusano <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Gusano = 0, "·", Text(Gusano / Max(1, Muestras), If(Gusano / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Picudo = 0, "#F8FAFC", Picudo / Max(1, Muestras) / xPicudo <= 0.25, "#FFEDD5", Picudo / Max(1, Muestras) / xPicudo <= 0.5, "#FED7AA", Picudo / Max(1, Muestras) / xPicudo <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Picudo = 0, "·", Text(Picudo / Max(1, Muestras), If(Picudo / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Pulgon = 0, "#F8FAFC", Pulgon / Max(1, Muestras) / xPulgon <= 0.25, "#FFEDD5", Pulgon / Max(1, Muestras) / xPulgon <= 0.5, "#FED7AA", Pulgon / Max(1, Muestras) / xPulgon <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Pulgon = 0, "·", Text(Pulgon / Max(1, Muestras), If(Pulgon / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Alternaria = 0, "#F8FAFC", Alternaria / Max(1, Muestras) / xAlternaria <= 0.25, "#FFEDD5", Alternaria / Max(1, Muestras) / xAlternaria <= 0.5, "#FED7AA", Alternaria / Max(1, Muestras) / xAlternaria <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Alternaria = 0, "·", Text(Alternaria / Max(1, Muestras), If(Alternaria / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Cenicilla = 0, "#F8FAFC", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.25, "#FFEDD5", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.5, "#FED7AA", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Cenicilla = 0, "·", Text(Cenicilla / Max(1, Muestras), If(Cenicilla / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Cladosporium = 0, "#F8FAFC", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.25, "#FFEDD5", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.5, "#FED7AA", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Cladosporium = 0, "·", Text(Cladosporium / Max(1, Muestras), If(Cladosporium / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Mildiu = 0, "#F8FAFC", Mildiu / Max(1, Muestras) / xMildiu <= 0.25, "#FFEDD5", Mildiu / Max(1, Muestras) / xMildiu <= 0.5, "#FED7AA", Mildiu / Max(1, Muestras) / xMildiu <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Mildiu = 0, "·", Text(Mildiu / Max(1, Muestras), If(Mildiu / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Phytophthora = 0, "#F8FAFC", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.25, "#FFEDD5", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.5, "#FED7AA", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Phytophthora = 0, "·", Text(Phytophthora / Max(1, Muestras), If(Phytophthora / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Virus = 0, "#F8FAFC", Virus / Max(1, Muestras) / xVirus <= 0.25, "#FFEDD5", Virus / Max(1, Muestras) / xVirus <= 0.5, "#FED7AA", Virus / Max(1, Muestras) / xVirus <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Virus = 0, "·", Text(Virus / Max(1, Muestras) * 100, If(Virus / Max(1, Muestras) * 100 < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Marchitez = 0, "#F8FAFC", Marchitez / Max(1, Muestras) / xMarchitez <= 0.25, "#FFEDD5", Marchitez / Max(1, Muestras) / xMarchitez <= 0.5, "#FED7AA", Marchitez / Max(1, Muestras) / xMarchitez <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Marchitez = 0, "·", Text(Marchitez / Max(1, Muestras) * 100, If(Marchitez / Max(1, Muestras) * 100 < 10, "0.00", "0"))) & "</td>" & "</tr>") &
+                                "</table><div style='margin-top:6px;color:#64748B;font-size:10px'>Promedio por planta muestreada (virus y marchitez: % de plantas). Más oscuro = mayor valor de esa columna entre las áreas · · = sin presencia</div></div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Width: =1040
+            - cntDAObs:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line)
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =10
+                  PaddingLeft: =10
+                  PaddingRight: =10
+                  PaddingTop: =10
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: |-
+                    =varDATab = "OBS"
+                Children:
+                  - cntDAObsHead:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =38
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblDAObsTit:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: |-
+                                ="Observaciones (" & CountRows(galDAObs.AllItems) & ")"
+                              VerticalAlign: =VerticalAlign.Middle
+                        - txtDAObsBuscar:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =RGBA(203, 213, 225, 1)
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              Default: |-
+                                =""
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =34
+                              HintText: |-
+                                ="Buscar en observaciones o área"
+                              HoverBorderColor: =RGBA(0, 120, 212, 1)
+                              HoverFill: =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Width: =If(App.Width < 700, 180, 300)
+                  - galDAObs:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        FillPortions: =1
+                        Items: |-
+                          =Sort(Filter(colDAFilt, !IsBlank(OBSERVACIONES) && (IsBlank(txtDAObsBuscar.Text) || txtDAObsBuscar.Text in OBSERVACIONES || txtDAObsBuscar.Text in AREA)), FECHA, SortOrder.Descending)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =78
+                      Children:
+                        - lblDAObsF:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =RGBA(20, 83, 45, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =Text(ThisItem.FECHA, "dd/mm/yyyy") & " · " & Trim(ThisItem.AREA) & If(IsBlank(ThisItem.NAVE), "", " · " & Trim(ThisItem.NAVE))
+                              VerticalAlign: =VerticalAlign.Middle
+                              Width: =Parent.TemplateWidth - 20
+                              X: =10
+                              Y: =4
+                        - lblDAObsT:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              Font: =Font.'Segoe UI'
+                              Height: =Parent.TemplateHeight - 30
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =10
+                              Text: =ThisItem.OBSERVACIONES
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 20
+                              Wrap: =true
+                              X: =10
+                              Y: =24
+                        - recDAObsSep:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(241, 245, 249, 1)
+                              Height: =1
+                              Width: =Parent.TemplateWidth
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1
+      - cntDAAux:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+          Children:
+            - btnDACargar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =RGBA(20, 83, 45, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varDACargando, true);
+                    Clear(colDABase);
+                    Clear(colDAChunk);
+                    With({nw: RoundUp((DateDiff(varDAIni, varDAFin, TimeUnit.Days) + 1) / 7, 0), fin: DateAdd(varDAFin, 1, TimeUnit.Days)},
+                        ForAll(Sequence(nw, 0) As w,
+                            With({a: DateAdd(varDAIni, w.Value * 7, TimeUnit.Days)},
+                            With({b: If(DateAdd(a, 7, TimeUnit.Days) < fin, DateAdd(a, 7, TimeUnit.Days), fin)},
+                            With({t: Filter(MONITOREO, FECHA >= a && FECHA < b)},
+                                Collect(colDABase, t);
+                                Collect(colDAChunk, {A: a, N: CountRows(t)})
+                            )))
+                        )
+                    );
+                    Set(varDATrunc, CountRows(Filter(colDAChunk, N >= 2000)) > 0);
+                    Set(varDACargando, false);
+                    Select(btnDAFiltrar)
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="btnDACargar"
+                  Visible: =false
+                  Width: =60
+            - btnDAFiltrar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =RGBA(20, 83, 45, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varDAAgr, If(DateDiff(varDAIni, varDAFin, TimeUnit.Days) > 62, "SEM", "DIA"));
+                    ClearCollect(colDAFilt,
+                        AddColumns(
+                            Filter(colDABase,
+                                (IsBlank(varDACult) || Lower(Trim(Substitute(CULTIVO, Char(160), " "))) = Lower(varDACult)) &&
+                                (IsEmpty(colDAAreas) || Trim(AREA) in colDAAreas.V) &&
+                                (IsBlank(varDANave) || Trim(NAVE) = varDANave)
+                            ),
+                            FechaDia, With({d0: Date(Year(FECHA), Month(FECHA), Day(FECHA))}, If(varDAAgr = "SEM", DateAdd(d0, 1 - Weekday(d0, StartOfWeek.Monday), TimeUnit.Days), d0))
+                        )
+                    );
+                    ClearCollect(colDAFecha,
+                        SortByColumns(
+                            AddColumns(GroupBy(colDAFilt, FechaDia, Regs),
+                                Muestras, CountRows(Regs),
+                                Mosca, Sum(Regs, MOSCA),
+                                Trips, Sum(Regs, TRIPS),
+                                AranaRoja, Sum(Regs, 'ARAÑA ROJA'),
+                                AcaroBlanco, Sum(Regs, 'ACARO BLANCO'),
+                                FungusGnat, Sum(Regs, 'FUNGUS GNAT'),
+                                Gusano, Sum(Regs, 'GUSANO-LARVA'),
+                                Picudo, Sum(Regs, 'PICUDO DEL CHILE'),
+                                Pulgon, Sum(Regs, PULGON),
+                                Alternaria, Sum(Regs, ALTERNARIA),
+                                Cenicilla, Sum(Regs, CENICILLA),
+                                Cladosporium, Sum(Regs, 'CLADOSPORIUM-CURVULARIA'),
+                                Mildiu, Sum(Regs, MILDIW),
+                                Phytophthora, Sum(Regs, PHYTOPHTHORA),
+                                Virus, Sum(Regs, 'PLANTAS CON SINTOMAS DE VIRUS -GEMINIVIRUS'),
+                                Marchitez, Sum(Regs, 'PLANTAS CON MARCHITEZ GENERALIZADA')
+                            ),
+                            "FechaDia", SortOrder.Ascending
+                        )
+                    );
+                    ClearCollect(colDAArea,
+                        SortByColumns(
+                            DropColumns(
+                                AddColumns(GroupBy(colDAFilt, AREA, Regs),
+                                    Muestras, CountRows(Regs),
+                                    Mosca, Sum(Regs, MOSCA),
+                                Trips, Sum(Regs, TRIPS),
+                                AranaRoja, Sum(Regs, 'ARAÑA ROJA'),
+                                AcaroBlanco, Sum(Regs, 'ACARO BLANCO'),
+                                FungusGnat, Sum(Regs, 'FUNGUS GNAT'),
+                                Gusano, Sum(Regs, 'GUSANO-LARVA'),
+                                Picudo, Sum(Regs, 'PICUDO DEL CHILE'),
+                                Pulgon, Sum(Regs, PULGON),
+                                Alternaria, Sum(Regs, ALTERNARIA),
+                                Cenicilla, Sum(Regs, CENICILLA),
+                                Cladosporium, Sum(Regs, 'CLADOSPORIUM-CURVULARIA'),
+                                Mildiu, Sum(Regs, MILDIW),
+                                Phytophthora, Sum(Regs, PHYTOPHTHORA),
+                                Virus, Sum(Regs, 'PLANTAS CON SINTOMAS DE VIRUS -GEMINIVIRUS'),
+                                Marchitez, Sum(Regs, 'PLANTAS CON MARCHITEZ GENERALIZADA')
+                                ),
+                                Regs
+                            ),
+                            "AREA", SortOrder.Ascending
+                        )
+                    );
+                    With({n: CountRows(colDAFilt)},
+                        ClearCollect(colDARes,
+                            Table(
+                            {O: 1, A: "Mosca", P: "Mosca blanca", G: "Plaga", C: "#7A5C0A", Tot: Sum(colDAFilt, MOSCA), Pos: CountRows(Filter(colDAFilt, MOSCA > 0)), N: n},
+                            {O: 2, A: "Trips", P: "Trips", G: "Plaga", C: "#B5541A", Tot: Sum(colDAFilt, TRIPS), Pos: CountRows(Filter(colDAFilt, TRIPS > 0)), N: n},
+                            {O: 3, A: "AranaRoja", P: "Araña roja", G: "Plaga", C: "#2E3A87", Tot: Sum(colDAFilt, 'ARAÑA ROJA'), Pos: CountRows(Filter(colDAFilt, 'ARAÑA ROJA' > 0)), N: n},
+                            {O: 4, A: "AcaroBlanco", P: "Ácaro blanco", G: "Plaga", C: "#5BA33B", Tot: Sum(colDAFilt, 'ACARO BLANCO'), Pos: CountRows(Filter(colDAFilt, 'ACARO BLANCO' > 0)), N: n},
+                            {O: 5, A: "FungusGnat", P: "Fungus gnat", G: "Plaga", C: "#B08D1E", Tot: Sum(colDAFilt, 'FUNGUS GNAT'), Pos: CountRows(Filter(colDAFilt, 'FUNGUS GNAT' > 0)), N: n},
+                            {O: 6, A: "Gusano", P: "Gusano / larva", G: "Plaga", C: "#7B1E24", Tot: Sum(colDAFilt, 'GUSANO-LARVA'), Pos: CountRows(Filter(colDAFilt, 'GUSANO-LARVA' > 0)), N: n},
+                            {O: 7, A: "Picudo", P: "Picudo del chile", G: "Plaga", C: "#5DA9E9", Tot: Sum(colDAFilt, 'PICUDO DEL CHILE'), Pos: CountRows(Filter(colDAFilt, 'PICUDO DEL CHILE' > 0)), N: n},
+                            {O: 8, A: "Pulgon", P: "Pulgón", G: "Plaga", C: "#6A1B9A", Tot: Sum(colDAFilt, PULGON), Pos: CountRows(Filter(colDAFilt, PULGON > 0)), N: n},
+                            {O: 9, A: "Alternaria", P: "Alternaria", G: "Enfermedad", C: "#5BA33B", Tot: Sum(colDAFilt, ALTERNARIA), Pos: CountRows(Filter(colDAFilt, ALTERNARIA > 0)), N: n},
+                            {O: 10, A: "Cenicilla", P: "Cenicilla", G: "Enfermedad", C: "#2E3A87", Tot: Sum(colDAFilt, CENICILLA), Pos: CountRows(Filter(colDAFilt, CENICILLA > 0)), N: n},
+                            {O: 11, A: "Cladosporium", P: "Cladosporium / Curvularia", G: "Enfermedad", C: "#B08D1E", Tot: Sum(colDAFilt, 'CLADOSPORIUM-CURVULARIA'), Pos: CountRows(Filter(colDAFilt, 'CLADOSPORIUM-CURVULARIA' > 0)), N: n},
+                            {O: 12, A: "Mildiu", P: "Mildiu", G: "Enfermedad", C: "#7B1E24", Tot: Sum(colDAFilt, MILDIW), Pos: CountRows(Filter(colDAFilt, MILDIW > 0)), N: n},
+                            {O: 13, A: "Phytophthora", P: "Phytophthora", G: "Enfermedad", C: "#5DA9E9", Tot: Sum(colDAFilt, PHYTOPHTHORA), Pos: CountRows(Filter(colDAFilt, PHYTOPHTHORA > 0)), N: n},
+                            {O: 14, A: "Virus", P: "Plantas con síntomas de virus", G: "Planta", C: "#C2410C", Tot: Sum(colDAFilt, 'PLANTAS CON SINTOMAS DE VIRUS -GEMINIVIRUS'), Pos: CountRows(Filter(colDAFilt, 'PLANTAS CON SINTOMAS DE VIRUS -GEMINIVIRUS' > 0)), N: n},
+                            {O: 15, A: "Marchitez", P: "Plantas con marchitez", G: "Planta", C: "#475569", Tot: Sum(colDAFilt, 'PLANTAS CON MARCHITEZ GENERALIZADA'), Pos: CountRows(Filter(colDAFilt, 'PLANTAS CON MARCHITEZ GENERALIZADA' > 0)), N: n}
+                            )
+                        )
+                    );
+                    Select(btnDAGraf);
+                    If(IsEmpty(colDAFilt) && !varDACargando, Notify("Sin registros para los filtros seleccionados", NotificationType.Warning))
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="btnDAFiltrar"
+                  Visible: =false
+                  Width: =60
+            - btnDAGraf:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =RGBA(20, 83, 45, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(229, 231, 235, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  HoverColor: =RGBA(20, 83, 45, 1)
+                  HoverFill: =RGBA(240, 253, 244, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =ClearCollect(colDAG,
+                        ForAll(Sequence(CountRows(colDAFecha)) As s,
+                            With({r: Index(colDAFecha, s.Value)},
+                            With({m: If(varDAModo = "PROM", Max(1, r.Muestras), 1)},
+                                {Ix: s.Value - 1, FechaDia: r.FechaDia, Muestras: r.Muestras,
+                                Lbl: If(varDAAgr = "SEM", "S" & ISOWeekNum(r.FechaDia), Text(r.FechaDia, "dd/mm")),
+                                Mosca: r.Mosca * 1 / m,
+                                Trips: r.Trips * 1 / m,
+                                AranaRoja: r.AranaRoja * 1 / m,
+                                AcaroBlanco: r.AcaroBlanco * 1 / m,
+                                FungusGnat: r.FungusGnat * 1 / m,
+                                Gusano: r.Gusano * 1 / m,
+                                Picudo: r.Picudo * 1 / m,
+                                Pulgon: r.Pulgon * 1 / m,
+                                Alternaria: r.Alternaria * 1 / m,
+                                Cenicilla: r.Cenicilla * 1 / m,
+                                Cladosporium: r.Cladosporium * 1 / m,
+                                Mildiu: r.Mildiu * 1 / m,
+                                Phytophthora: r.Phytophthora * 1 / m,
+                                Virus: r.Virus * If(varDAModo = "PROM", 100, 1) / m,
+                                Marchitez: r.Marchitez * If(varDAModo = "PROM", 100, 1) / m}
+                            ))
+                        )
+                    )
+                  PressedColor: =RGBA(20, 83, 45, 1)
+                  PressedFill: =RGBA(240, 253, 244, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="btnDAGraf"
+                  Visible: =false
+                  Width: =60
