@@ -1,0 +1,236 @@
+CORRECCIÓN VIROSIS · DIVISIÓN ENTRE CERO, BARRA DE DESPLAZAMIENTO Y FOTOS DEL HISTORIAL
+Pantalla: scrVirosis
+================================================================================
+
+POR QUÉ SALE EL ERROR
+  No es por el plot: el campo PLOT es texto y acepta letras o números
+  ("Example", "6004"…). Los filtros usan el ID interno del plot, que siempre es número.
+
+  El error aparece porque algunas fórmulas dividen entre una variable que todavía
+  está vacía en el instante en que se dibuja la pantalla:
+    • varVirLinMax y varVirSintMax: se llenan cuando termina btnVirAplicar, pero
+      la gráfica y las barras se dibujan antes.
+    • Self.WrapCount: Power Apps no reconoce WrapCount dentro de Height; se usa
+      la misma fórmula de su propiedad WrapCount, que nunca vale 0.
+  La solución es proteger cada divisor con Max(…; 1) o con un valor fijo.
+
+  Solo cambian las propiedades indicadas. El resto de propiedades de esos controles
+  está correcto y no se toca.
+
+
+================================================================================
+1. ERROR DE DIVISIÓN ENTRE CERO (6 cambios)
+================================================================================
+
+--------------------------------------------------------------------------------
+Control   : imgVirLinea
+Tipo      : Imagen
+Ubicación : scrVirosis > cntVirRoot > cntVirMain > cntVirDash > cntVirGraf > cntVirCardLin
+Propiedad : Image
+Fórmula completa (borra la anterior y pega esta):
+
+"data:image/svg+xml;utf8," & EncodeUrl(
+    With({n: Max(varVirNBk - 1; 1); mx: Max(varVirLinMax; 1)};
+        With({pts: Concat(colVirLinea;
+                    Substitute(Text(Round(40 + BK / n * 550; 1)); ","; ".") & "," &
+                    Substitute(Text(Round(150 - RET / mx * 130; 1)); ","; "."); " ")};
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 170'>" &
+            "<line x1='40' y1='20' x2='590' y2='20' stroke='#F1F5F9'/>" &
+            "<line x1='40' y1='85' x2='590' y2='85' stroke='#F1F5F9'/>" &
+            "<line x1='40' y1='150' x2='590' y2='150' stroke='#CBD5E1'/>" &
+            "<text x='34' y='24' text-anchor='end' font-family='Segoe UI' font-size='12' fill='#64748B'>" & mx & "</text>" &
+            "<text x='34' y='154' text-anchor='end' font-family='Segoe UI' font-size='12' fill='#64748B'>0</text>" &
+            "<polygon fill='#16A34A' fill-opacity='0.12' points='40,150 " & pts & " 590,150'/>" &
+            "<polyline fill='none' stroke='#16A34A' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' points='" & pts & "'/>" &
+            If(varVirNBk <= 40;
+                Concat(Filter(colVirLinea; RET > 0);
+                    "<circle cx='" & Substitute(Text(Round(40 + BK / n * 550; 1)); ","; ".") &
+                    "' cy='" & Substitute(Text(Round(150 - RET / mx * 130; 1)); ","; ".") &
+                    "' r='4' fill='#FFFFFF' stroke='#16A34A' stroke-width='2'/>");
+                "") &
+            "</svg>")))
+
+--------------------------------------------------------------------------------
+Control   : rectVirSintBarra
+Tipo      : Rectángulo
+Ubicación : scrVirosis > … > cntVirCardSin > galVirSint (plantilla)
+Propiedad : Width
+Fórmula completa:
+
+Max(2; (Parent.TemplateWidth - 112 - 64) * Coalesce(ThisItem.PLANTAS; 0) / Max(varVirSintMax; 1))
+
+--------------------------------------------------------------------------------
+Control   : lblVirSintVal
+Tipo      : Etiqueta
+Ubicación : scrVirosis > … > cntVirCardSin > galVirSint (plantilla)
+Propiedad : Text
+Fórmula completa:
+
+Coalesce(ThisItem.PLANTAS; 0) & " pl"
+
+(Así Mosaico, Enchinamiento y cualquier síntoma sin plantas muestran "0 pl"
+ en lugar de solo "pl".)
+
+--------------------------------------------------------------------------------
+Control   : galVirFiltros
+Tipo      : Galería vertical
+Ubicación : scrVirosis > cntVirRoot > cntVirMain > cntVirDash
+Propiedad : Height
+Fórmula completa:
+
+RoundUp(7 / If(scrVirosis.Width < 520; 2; scrVirosis.Width < 1000; 4; 7); 0) * 36
+
+--------------------------------------------------------------------------------
+Control   : galVirKpis
+Tipo      : Galería vertical
+Ubicación : scrVirosis > cntVirRoot > cntVirMain > cntVirDash
+Propiedad : Height
+Fórmula completa:
+
+RoundUp(4 / If(scrVirosis.Width < 700; 2; 4); 0) * 70
+
+--------------------------------------------------------------------------------
+Control   : galVirConfTabs
+Tipo      : Galería vertical
+Ubicación : scrVirosis > cntVirRoot > cntVirMain > cntVirConf
+Propiedad : Height
+Fórmula completa:
+
+RoundUp(5 / If(scrVirosis.Width < 520; 3; 5); 0) * 38
+
+
+================================================================================
+2. OCULTAR LA BARRA DE DESPLAZAMIENTO
+================================================================================
+
+  Power Apps no permite ocultar la barra de un contenedor con desplazamiento.
+  Lo que sí funciona: hacer el contenedor un poco más ancho que su espacio para
+  que la barra quede fuera del borde (cntVirMain la recorta) y agregar relleno
+  a la derecha para que el contenido no se esconda. Se sigue deslizando igual,
+  pero la barra ya no se ve.
+
+--------------------------------------------------------------------------------
+Control   : cntVirDash
+Tipo      : Contenedor vertical
+Ubicación : scrVirosis > cntVirRoot > cntVirMain
+Propiedades que cambian o se agregan:
+
+  AlignInContainer = AlignInContainer.Start
+  Width            = Parent.Width - 24 + 26
+  PaddingRight     = 26
+
+  (LayoutOverflowY sigue en LayoutOverflow.Scroll. Las demás propiedades no cambian.)
+
+--------------------------------------------------------------------------------
+Control   : cntVirConf   (opcional, para quitar la barra también en Configuración)
+Tipo      : Contenedor vertical
+Ubicación : scrVirosis > cntVirRoot > cntVirMain
+Propiedades que cambian o se agregan:
+
+  AlignInContainer = AlignInContainer.Start
+  Width            = Parent.Width - 24 + 26
+  PaddingRight     = 26
+
+  Nota: el "- 24" son los rellenos izquierdo y derecho de cntVirMain (12 + 12).
+  Si todavía se asoma un borde de la barra, cambia el 26 por 34 en Width y en
+  PaddingRight.
+
+
+================================================================================
+3. HISTORIAL DEL PLOT: AL TOCAR UN REGISTRO SE VEN SUS FOTOS
+================================================================================
+
+  Cómo queda: en el detalle (cntVirPopDet), al tocar una fila de galVirDetHist,
+  todo el detalle cambia a ese registro: la tabla de datos (htmlVirDetInfo), las
+  fotos (galVirDetFotos) y la fila queda resaltada en verde. No hace falta cambiar
+  galVirDetFotos ni htmlVirDetInfo: ya muestran lo que tenga varVirDet.
+  Los botones Editar y Eliminar del detalle actúan sobre el registro que se está
+  viendo.
+
+--------------------------------------------------------------------------------
+Control   : galVirDetHist
+Tipo      : Galería vertical
+Ubicación : scrVirosis > cntVirOvPopup > cntVirPopDet > cntVirDetBody
+Propiedad : OnSelect
+Fórmula completa:
+
+Set(varVirDet; LookUp(VIR_REGISTROS; ID = ThisItem.ID));;
+Set(varVirConfirmar; false);;
+Set(varVirVisor; "")
+
+  (Las demás propiedades de galVirDetHist están correctas: TemplateFill ya
+   resalta la fila del registro que se está viendo.)
+
+  Importante: las 3 etiquetas de la plantilla (lblVirHistFecha, lblVirHistTxt,
+  lblVirHistRet) deben tener OnSelect = Select(Parent), para que tocar cualquier
+  parte de la fila active la galería. Si alguna tiene OnSelect vacío o false,
+  escribe:  Select(Parent)
+
+--------------------------------------------------------------------------------
+Control   : lblVirHistRet
+Tipo      : Etiqueta
+Ubicación : … > cntVirDetBody > galVirDetHist (plantilla)
+Propiedades que cambian:
+
+  X     = Parent.TemplateWidth - 98
+  Width = 94
+  Text  =
+ThisItem.RETIRADAS & " pl" & If(Coalesce(ThisItem.NUM_FOTOS; 0) > 0; "  ·  📷 " & ThisItem.NUM_FOTOS; "")
+
+  (Así se ve en cada fila cuántas fotos tiene ese registro.)
+
+--------------------------------------------------------------------------------
+Control   : lblVirHistTxt
+Tipo      : Etiqueta
+Ubicación : … > cntVirDetBody > galVirDetHist (plantilla)
+Propiedad : Width
+Fórmula completa:
+
+Parent.TemplateWidth - 96 - 100
+
+--------------------------------------------------------------------------------
+Control   : lblVirDetFotosLbl
+Tipo      : Etiqueta
+Ubicación : … > cntVirPopDet > cntVirDetBody
+Propiedad : Text
+Fórmula completa:
+
+"Fotos del " & Text(varVirDet.FECHA; DateTimeFormat.ShortDate) &
+" (" & CountRows(galVirDetFotos.AllItems) & ")" &
+If(CountRows(galVirDetFotos.AllItems) > 0; "  ·  toca para ampliar"; "  ·  este registro no tiene fotos")
+
+--------------------------------------------------------------------------------
+Control   : lblVirDetHistLbl
+Tipo      : Etiqueta
+Ubicación : … > cntVirPopDet > cntVirDetBody
+Propiedad : Text
+Fórmula completa:
+
+"Historial del plot " & varVirDet.PLOT & "  ·  acumulado del ciclo: " &
+Sum(Filter(colVirHist; CICLO_ID = varVirDet.CICLO_ID); RETIRADAS) & " pl (" &
+Round(Sum(Filter(colVirHist; CICLO_ID = varVirDet.CICLO_ID); RETIRADAS) / Max(Coalesce(varVirDet.POBLACION; varVirPobDef); 1) * 100; 2) & " %)" &
+"  ·  toca un registro para ver sus fotos"
+
+  Nota: no cambies cómo se llena colVirHist (se carga una sola vez al abrir el
+  detalle con todo el historial del plot), así al tocar otro registro no se
+  vuelve a descargar el historial: solo se leen sus fotos.
+
+
+================================================================================
+4. PRUEBAS
+================================================================================
+  [ ] Abrir Virosis (F5): ya no aparece la franja roja "división entre cero".
+  [ ] Cambiar a Hoy, 7 d, 30 d, Ciclo y Año: la gráfica de plantas retiradas se
+      dibuja sin error, incluso en un periodo sin registros.
+  [ ] Síntomas sin plantas muestran "0 pl".
+  [ ] En teléfono y tableta los filtros y los indicadores se acomodan en filas
+      sin error.
+  [ ] El Dashboard se desliza hacia abajo y no se ve la barra gris a la derecha.
+  [ ] Las tarjetas y la tabla de registros siguen viéndose completas por la
+      derecha (no se cortan).
+  [ ] Abrir el detalle de un registro: en el historial cada fila muestra
+      "pl · 📷 n" si tiene fotos.
+  [ ] Tocar otra fila del historial: se resalta en verde, cambian los datos de
+      arriba y aparecen las fotos de ese registro; "Fotos del dd/mm/aaaa (n)".
+  [ ] Tocar una foto: se amplía en el visor como antes.
+  [ ] Tocar un registro sin fotos: dice "este registro no tiene fotos".

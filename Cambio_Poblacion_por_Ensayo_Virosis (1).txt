@@ -1,0 +1,723 @@
+VIROSIS · POBLACIÓN POR ENSAYO Y PLOT ESCRITO A MANO
+Pantalla: scrVirosis
+================================================================================
+
+QUÉ CAMBIA
+  • La cantidad de plantas (población) ahora se guarda en el ENSAYO, no en cada plot.
+  • En la captura ya no se elige el plot en un popup: se ESCRIBE en una caja de texto
+    (503, X503, A-12…). El QR sigue funcionando y llena la caja solo.
+  • Incidencia = plantas retiradas ÷ plantas del ensayo. Ejemplo: en el ensayo
+    VT-TOM-01 (1 225 plantas) quité 2 plantas en el plot X503 → 0,16 % del ensayo.
+  • Los plots se agregan SOLOS a Configuración → Plots la primera vez que se escriben
+    en una captura. Ahí cada plot muestra su historial (registros, plantas retiradas,
+    última fecha) y un enlace "ver historial ›" que abre el Dashboard filtrado por ese
+    plot, donde puedes elegir el periodo de fechas.
+  • Plantas por plot: OPCIONAL. Si a un plot le pones sus plantas, la tabla de plots
+    usa ese número; si no, usa las plantas del ensayo.
+  • Los filtros siguen igual (ensayo, cultivo, plot, variedad, síntoma). El filtro
+    de plot ahora lista los plots que ya tienen registros.
+
+QUÉ NO CAMBIA
+  Fotos, flujo VIR_SubirFoto, exportación a Excel, detalle, historial, ciclos,
+  síntomas, QR, botones auxiliares y la lista VIR_REGISTROS (se siguen llenando
+  PLOT_ID, PLOT, VARIEDAD y POBLACION; PLOT_ID queda en 0 cuando el plot escrito no
+  existe en la lista de plots).
+
+Variables nuevas: varVirFPlotT (texto del plot filtrado; vacío = todos) y
+varVirPlotReg (plot del registro que se está guardando).
+En las galerías se usa ThisItem (no Self.Selected): funciona tanto si la fórmula
+está en la galería como en el botón de su plantilla.
+Reemplaza a varVirFPlot en los filtros (varVirFPlot puede quedarse en OnVisible,
+ya no se usa).
+
+
+================================================================================
+PASO 1 · SHAREPOINT (una columna nueva)
+================================================================================
+  Lista VIR_ENSAYOS → + Agregar columna → Número → Nombre: POBLACION
+  (0 decimales, no obligatoria). Es el total de plantas del ensayo.
+
+  En la app: Datos → VIR_ENSAYOS → … → Actualizar.
+
+
+================================================================================
+PASO 2 · CONFIGURACIÓN → ENSAYOS (poner las plantas del ensayo)
+================================================================================
+
+--------------------------------------------------------------------------------
+Control   : txtVirEnsPob   (NUEVO)
+Tipo      : Entrada de texto
+Ubicación : scrVirosis > … > cntVirConf > cntVirConfEns > cntVirEnsForm
+            (entre btnVirEnsCultivo y btnVirEnsAgregar)
+Propiedades:
+  Width       = 120
+  Default     = ""
+  HintText    = "Plantas"
+  Format      = TextFormat.Number
+  Size        = 10
+  Align       = Align.Center
+  BorderColor = RGBA(203; 213; 225; 1)
+  RadiusTopLeft / RadiusTopRight / RadiusBottomLeft / RadiusBottomRight = 6
+
+--------------------------------------------------------------------------------
+Control   : btnVirEnsAgregar
+Tipo      : Botón
+Ubicación : … > cntVirConfEns > cntVirEnsForm
+Propiedad : OnSelect
+Fórmula completa:
+
+With({nom: Upper(Trim(txtVirEnsNombre.Text)); pb: IfError(Value(txtVirEnsPob.Text); -1)};
+    If(Len(nom) = 0 Or varVirEnsCultivo = "";
+        Notify("Escribe el nombre y elige el cultivo"; NotificationType.Error);
+       Coalesce(pb; -1) <= 0;
+        Notify("Escribe el número de plantas del ensayo"; NotificationType.Error);
+       !IsBlank(LookUp(colVirEnsayos; CICLO_ID = varVirCiclo.ID And Upper(NOMBRE) = nom));
+        Notify("Ya existe el ensayo " & nom & " en el ciclo " & varVirCiclo.CICLO; NotificationType.Warning);
+        Set(varVirNuevoEns;
+            Patch(VIR_ENSAYOS; Defaults(VIR_ENSAYOS);
+                {NOMBRE: nom;
+                 CULTIVO: varVirEnsCultivo;
+                 CICLO_ID: varVirCiclo.ID;
+                 CICLO: varVirCiclo.CICLO;
+                 POBLACION: pb;
+                 ACTIVO: true}));;
+        Collect(colVirEnsayos; varVirNuevoEns);;
+        Set(varVirConfEns; LookUp(colVirEnsayos; ID = varVirNuevoEns.ID));;
+        Reset(txtVirEnsNombre);;
+        Reset(txtVirEnsPob);;
+        Notify("Ensayo " & nom & " creado con " & pb & " plantas. Ya puedes capturar."; NotificationType.Success)
+    )
+)
+
+--------------------------------------------------------------------------------
+Control   : txtVirEnsPobG   (NUEVO — para cambiar las plantas de un ensayo existente)
+Tipo      : Entrada de texto
+Ubicación : … > cntVirConfEns > galVirEnsayos (plantilla)
+Propiedades:
+  X        = Parent.TemplateWidth - 334
+  Y        = 8
+  Width    = 76
+  Height   = 30
+  Default  = Text(ThisItem.POBLACION)
+  HintText = "Plantas"
+  Format   = TextFormat.Number
+  Size     = 10
+  Align    = Align.Center
+  OnChange =
+With({n: IfError(Value(txtVirEnsPobG.Text); -1)};
+    If(Coalesce(n; -1) <= 0;
+        Notify("Número de plantas no válido"; NotificationType.Error);;
+        Reset(txtVirEnsPobG);
+        Patch(VIR_ENSAYOS; LookUp(VIR_ENSAYOS; ID = ThisItem.ID); {POBLACION: n});;
+        Patch(colVirEnsayos; ThisItem; {POBLACION: n});;
+        Notify("Plantas del ensayo " & ThisItem.NOMBRE & " = " & n; NotificationType.Success; 1200)
+    )
+)
+
+--------------------------------------------------------------------------------
+Control   : lblVirEnsNom
+Tipo      : Etiqueta · plantilla de galVirEnsayos
+Propiedad : Width
+Fórmula   : Parent.TemplateWidth - 340
+
+--------------------------------------------------------------------------------
+Control   : lblVirEnsSub
+Tipo      : Etiqueta · plantilla de galVirEnsayos
+Propiedad : Width
+Fórmula   : Parent.TemplateWidth - 340
+Propiedad : Text
+Fórmula completa:
+
+ThisItem.CULTIVO & " · Ciclo " & ThisItem.CICLO & " · " &
+If(IsBlank(ThisItem.POBLACION); "sin plantas (usa " & varVirPobDef & ")"; ThisItem.POBLACION & " plantas")
+
+  IMPORTANTE: escribe las plantas de los ensayos que ya existen en la caja nueva de
+  cada fila. Mientras no tengan, se usa POB_DEFAULT del catálogo.
+
+
+================================================================================
+PASO 3 · CAPTURA: EL PLOT SE ESCRIBE
+================================================================================
+
+--------------------------------------------------------------------------------
+Control   : btnVirCapPlot   → BORRARLO
+Ubicación : … > cntVirPopCap > cntVirCapBody > cntVirCapPlotFila
+  (Selecciónalo en el árbol y bórralo. El lector bcrVirCapQR se queda.)
+
+--------------------------------------------------------------------------------
+Control   : txtVirCapPlot   (NUEVO, en lugar del botón)
+Tipo      : Entrada de texto
+Ubicación : … > cntVirCapBody > cntVirCapPlotFila (primero, a la izquierda de bcrVirCapQR)
+Propiedades:
+  FillPortions = 1
+  Height       = 42
+  Default      = If(varVirEditId > 0; varVirEditRec.PLOT; Coalesce(varVirCapPlot.PLOT; ""))
+  HintText     = "Escribe el plot (ej. 503 o X503)"
+  Format       = TextFormat.Text
+  Size         = 12
+  FontWeight   = FontWeight.Semibold
+  BorderColor  = RGBA(203; 213; 225; 1)
+  BorderThickness = 1
+  FocusedBorderColor = RGBA(22; 163; 74; 1)
+  PaddingLeft  = 12
+  RadiusTopLeft / RadiusTopRight / RadiusBottomLeft / RadiusBottomRight = 8
+  (Sin OnChange: el plot escrito se toma al guardar.)
+
+--------------------------------------------------------------------------------
+Control   : lblVirCapPlotLbl
+Tipo      : Etiqueta · en cntVirCapBody
+Propiedad : Text
+Fórmula   : "PLOT (escríbelo o escanea su QR)"
+
+--------------------------------------------------------------------------------
+Control   : lblVirCapPlotInfo
+Tipo      : Etiqueta · en cntVirCapBody
+Propiedad : Text
+Fórmula completa:
+
+If(IsBlank(varVirCapEnsayo);
+    "Primero elige el ensayo";
+    With({pt: Upper(Trim(txtVirCapPlot.Text)); pobE: Coalesce(varVirCapEnsayo.POBLACION; varVirPobDef)};
+        With({accE: Sum(Filter(colVirReg; ENSAYO_ID = varVirCapEnsayo.ID And ID <> varVirEditId); RETIRADAS);
+              accP: Sum(Filter(colVirReg; ENSAYO_ID = varVirCapEnsayo.ID And Upper(Trim(PLOT)) = pt And ID <> varVirEditId); RETIRADAS)};
+            "Plantas del ensayo: " & pobE & "   ·   Retiradas en el ensayo: " & accE & " pl (" &
+            Round(accE / Max(pobE; 1) * 100; 2) & " %)" &
+            If(Len(pt) > 0; "   ·   Plot " & Trim(txtVirCapPlot.Text) & ": " & accP & " pl"; "")
+        )
+    )
+)
+
+--------------------------------------------------------------------------------
+Control   : btnVirCapGuardar
+Tipo      : Botón · en cntVirCapPie
+Propiedad : OnSelect
+Fórmula completa:
+
+With({ret: IfError(Value(txtVirCapRet.Text); -1);
+      pob: Coalesce(varVirCapEnsayo.POBLACION; varVirPobDef);
+      pt: Trim(txtVirCapPlot.Text);
+      pl: LookUp(colVirPlotsCap; ENSAYO_ID = varVirCapEnsayo.ID And Upper(Trim(PLOT)) = Upper(Trim(txtVirCapPlot.Text)))};
+    If(IsBlank(varVirCapEnsayo);
+        Notify("Selecciona el ensayo"; NotificationType.Error);
+       Len(pt) = 0;
+        Notify("Escribe el plot"; NotificationType.Error);
+       Len(Trim(txtVirCapRet.Text)) = 0 Or ret < 0;
+        Notify("Escribe cuántas plantas retiraste (puede ser 0)"; NotificationType.Error);
+       ret > pob;
+        Notify("Las plantas retiradas (" & ret & ") superan las plantas del ensayo (" & pob & "). Corrígelas en Configuración → Ensayos."; NotificationType.Error);
+       ret > 0 And CountRows(colVirCapSint) = 0;
+        Notify("Selecciona al menos un síntoma"; NotificationType.Error);
+        Set(varVirOcupado; true);;
+        Set(varVirPlotReg;
+            If(IsBlank(pl);
+                IfError(
+                    Patch(VIR_PLOTS; Defaults(VIR_PLOTS);
+                        {PLOT: pt;
+                         ENSAYO_ID: varVirCapEnsayo.ID;
+                         ENSAYO: varVirCapEnsayo.NOMBRE;
+                         CICLO_ID: varVirCapEnsayo.CICLO_ID;
+                         VARIEDAD: "";
+                         ORDEN: Coalesce(Max(Filter(colVirPlotsCap; ENSAYO_ID = varVirCapEnsayo.ID); ORDEN); 0) + 1;
+                         QR: "VIR|" & varVirCapEnsayo.NOMBRE & "|" & pt;
+                         ACTIVO: true});
+                    Blank());
+                pl));;
+        If(IsBlank(pl) And !IsBlank(varVirPlotReg);
+            Collect(colVirPlotsCap; varVirPlotReg);;
+            Collect(colVirPlotsDash; varVirPlotReg));;
+        Set(varVirFechaReg; If(varVirEditId > 0; varVirEditRec.FECHA; Now()));;
+        Set(varVirFolio;
+            If(varVirEditId > 0;
+                varVirEditRec.FOLIO;
+                "VIR-" & Text(Year(varVirFechaReg) - 2000) & Text(Month(varVirFechaReg); "00") & Text(Day(varVirFechaReg); "00") &
+                "-" & Text(Hour(varVirFechaReg); "00") & Text(Minute(varVirFechaReg); "00") & Text(Second(varVirFechaReg); "00")));;
+        Set(varVirRegGuardado;
+            IfError(
+                Patch(VIR_REGISTROS;
+                    If(varVirEditId > 0; LookUp(VIR_REGISTROS; ID = varVirEditId); Defaults(VIR_REGISTROS));
+                    {FOLIO: varVirFolio;
+                     FECHA: varVirFechaReg;
+                     ANIO: Year(varVirFechaReg);
+                     CICLO_ID: varVirCapEnsayo.CICLO_ID;
+                     CICLO: varVirCapEnsayo.CICLO;
+                     ENSAYO_ID: varVirCapEnsayo.ID;
+                     ENSAYO: varVirCapEnsayo.NOMBRE;
+                     CULTIVO: varVirCapEnsayo.CULTIVO;
+                     PLOT_ID: Coalesce(varVirPlotReg.ID; 0);
+                     PLOT: pt;
+                     VARIEDAD: Coalesce(varVirPlotReg.VARIEDAD; "");
+                     POBLACION: pob;
+                     RETIRADAS: ret;
+                     SINTOMAS: Concat(colVirCapSint; T; "; ");
+                     NOTAS: txtVirCapNotas.Text;
+                     USUARIO: If(varVirEditId > 0; varVirEditRec.USUARIO; varVirUsuario);
+                     CORREO: If(varVirEditId > 0; varVirEditRec.CORREO; varVirCorreo);
+                     NUM_FOTOS: varVirFotosExist + CountRows(colVirFotos)});
+                Notify("No se pudo guardar: " & FirstError.Message; NotificationType.Error);;
+                Blank()));;
+        If(!IsBlank(varVirRegGuardado);
+            Clear(colVirFotoErr);;
+            ForAll(colVirFotos As F;
+                IfError(
+                    VIR_SubirFoto.Run(
+                        varVirRegGuardado.ID;
+                        varVirRegGuardado.FOLIO;
+                        varVirRegGuardado.PLOT;
+                        varVirRegGuardado.ENSAYO;
+                        {contentBytes: F.FOTO;
+                         name: varVirRegGuardado.FOLIO & "_" & F.N & "_" & Text(Minute(Now()); "00") & Text(Second(Now()); "00") & ".jpg"}).resultado;
+                    Collect(colVirFotoErr; {N: F.N});;
+                    "error"));;
+            If(CountRows(colVirFotoErr) > 0;
+                Notify(CountRows(colVirFotoErr) & " foto(s) no se pudieron subir. Revisa el flujo VIR_SubirFoto."; NotificationType.Warning));;
+            RemoveIf(colVirReg; ID = varVirRegGuardado.ID);;
+            Collect(colVirReg; varVirRegGuardado);;
+            Select(btnVirAplicar);;
+            Notify("✔ Guardado " & varVirRegGuardado.FOLIO & " · Plot " & varVirRegGuardado.PLOT &
+                   " · " & (CountRows(colVirFotos) - CountRows(colVirFotoErr)) & " foto(s)"; NotificationType.Success);;
+            Clear(colVirFotos);;
+            Clear(colVirCapSint);;
+            Set(varVirCam; false);;
+            Set(varVirFotosExist; 0);;
+            If(varVirSig And varVirEditId = 0;
+                Set(varVirCapPlot;
+                    If(IsBlank(varVirPlotReg);
+                        Blank();
+                        First(Sort(Filter(colVirPlotsCap;
+                            ENSAYO_ID = varVirCapEnsayo.ID And ACTIVO And ORDEN > varVirPlotReg.ORDEN); ORDEN))));;
+                Set(varVirCapHora; Now());;
+                Reset(txtVirCapRet);;
+                Reset(txtVirCapNotas);;
+                Reset(txtVirCapPlot);
+                Set(varVirEditId; 0);;
+                Set(varVirPopup; "")
+            )
+        );;
+        Set(varVirSig; false);;
+        Set(varVirOcupado; false)
+    )
+)
+
+  Notas:
+  • Las fotos usan el mismo patrón que ya te funciona: IfError(… .Run(…).resultado;
+    Collect(…);; "error"). Así no sale "Se esperaba un valor Record".
+  • Si el plot escrito no existe en el ensayo, se da de alta SOLO en VIR_PLOTS (sin
+    población) antes de guardar el registro. Así cada plot nuevo queda en la lista
+    de plots con su historial y su PLOT_ID.
+  • "Guardar y siguiente" deja el mismo ensayo abierto. Si ya hay un plot siguiente
+    (por el orden en que se fueron agregando), lo propone; si no, la caja queda vacía.
+
+--------------------------------------------------------------------------------
+Control   : btnVirNuevo
+Tipo      : Botón auxiliar · en scrVirosis
+Propiedad : OnSelect
+Fórmula completa:
+
+Set(varVirEditId; 0);;
+Set(varVirFotosExist; 0);;
+Clear(colVirCapSint);;
+Clear(colVirFotos);;
+Set(varVirCam; false);;
+Set(varVirCapHora; Now());;
+Reset(txtVirCapRet);;
+Reset(txtVirCapNotas);;
+Reset(txtVirCapPlot);;
+Set(varVirPopup; "CAPTURA")
+
+--------------------------------------------------------------------------------
+Control   : btnVirDetEditar
+Tipo      : Botón · en cntVirDetPie
+Propiedad : OnSelect
+Fórmula completa:
+
+Set(varVirEditId; varVirDet.ID);;
+Set(varVirEditRec; varVirDet);;
+Set(varVirCapEnsayo; LookUp(colVirEnsayos; ID = varVirDet.ENSAYO_ID));;
+Set(varVirCapPlot;
+    If(IsBlank(LookUp(colVirPlotsCap; ID = varVirDet.PLOT_ID));
+        LookUp(colVirPlotsDash; ID = varVirDet.PLOT_ID);
+        LookUp(colVirPlotsCap; ID = varVirDet.PLOT_ID)));;
+ClearCollect(colVirCapSint;
+    ForAll(Filter(Split(Coalesce(varVirDet.SINTOMAS; ""); ";"); Len(Trim(Value)) > 0) As s;
+        {T: Trim(s.Value)}));;
+Clear(colVirFotos);;
+Set(varVirFotosExist; CountRows(galVirDetFotos.AllItems));;
+Set(varVirCam; false);;
+Reset(txtVirCapRet);;
+Reset(txtVirCapNotas);;
+Reset(txtVirCapPlot);;
+Set(varVirPopup; "CAPTURA")
+
+
+================================================================================
+PASO 4 · SELECTOR (al elegir el ensayo ya no abre la lista de plots)
+================================================================================
+
+--------------------------------------------------------------------------------
+Control   : galVirPick
+Tipo      : Galería vertical · en cntVirOvPick > cntVirPick > cntVirPickBody
+Propiedad : Items
+Fórmula completa:
+
+With({q: Trim(txtVirPickBuscar.Text)};
+    Filter(
+        If(
+            varVirPickModo in ["ENSAYO"; "P_ENSAYO"];
+                ForAll(Sort(Filter(colVirEnsayos; ACTIVO And CICLO_ID = varVirCiclo.ID); NOMBRE) As E;
+                    {K: Text(E.ID); T: E.NOMBRE;
+                     S: E.CULTIVO & " · " & Coalesce(E.POBLACION; varVirPobDef) & " plantas"});
+            varVirPickModo = "PLOT";
+                ForAll(Sort(Filter(colVirPlotsCap; ENSAYO_ID = varVirCapEnsayo.ID And ACTIVO); ORDEN) As P;
+                    {K: Text(P.ID); T: "Plot " & P.PLOT;
+                     S: P.VARIEDAD & " · Población " & Coalesce(P.POBLACION; varVirPobDef)});
+            varVirPickModo in ["SINTOMA"; "F_SINTOMA"];
+                ForAll(Sort(Filter(colVirCatalogo; TIPO = "SINTOMA" And ACTIVO); ORDEN) As X;
+                    {K: X.NOMBRE; T: X.NOMBRE; S: ""});
+            varVirPickModo in ["E_CULTIVO"; "F_CULTIVO"];
+                ForAll(Sort(Filter(colVirCatalogo; TIPO = "CULTIVO" And ACTIVO); ORDEN) As X;
+                    {K: X.NOMBRE; T: X.NOMBRE; S: ""});
+            varVirPickModo = "F_ENSAYO";
+                ForAll(Sort(Filter(colVirEnsayos; CICLO_ID in colVirCiclosPer.ID); NOMBRE) As E;
+                    {K: Text(E.ID); T: E.NOMBRE; S: E.CULTIVO & " · Ciclo " & E.CICLO});
+            varVirPickModo = "F_PLOT";
+                ForAll(Sort(Distinct(Filter(colVirReg; varVirFEnsayo = 0 Or ENSAYO_ID = varVirFEnsayo); Trim(PLOT)); Value) As P;
+                    {K: P.Value; T: "Plot " & P.Value;
+                     S: CountRows(Filter(colVirReg; Trim(PLOT) = P.Value And (varVirFEnsayo = 0 Or ENSAYO_ID = varVirFEnsayo))) & " registros"});
+            ForAll(Distinct(Filter(colVirPlotsDash; varVirFEnsayo = 0 Or ENSAYO_ID = varVirFEnsayo); VARIEDAD) As V;
+                {K: V.Value; T: V.Value; S: ""})
+        );
+        Len(q) = 0 Or q in T Or q in S
+    )
+)
+
+--------------------------------------------------------------------------------
+Control   : galVirPick
+Propiedad : OnSelect
+Fórmula completa:
+
+Switch(varVirPickModo;
+    "ENSAYO";
+        Set(varVirCapEnsayo; LookUp(colVirEnsayos; ID = Value(ThisItem.K)));;
+        Set(varVirCapPlot; Blank());;
+        Set(varVirPick; false);
+    "PLOT";
+        Set(varVirCapPlot; LookUp(colVirPlotsCap; ID = Value(ThisItem.K)));;
+        Reset(txtVirCapPlot);;
+        Set(varVirPick; false);
+    "SINTOMA";
+        If(ThisItem.K in colVirCapSint.T;
+            RemoveIf(colVirCapSint; T = ThisItem.K);
+            Collect(colVirCapSint; {T: ThisItem.K}));
+    "P_ENSAYO";
+        Set(varVirConfEns; LookUp(colVirEnsayos; ID = Value(ThisItem.K)));;
+        Set(varVirPick; false);
+    "E_CULTIVO";
+        Set(varVirEnsCultivo; ThisItem.K);;
+        Set(varVirPick; false);
+    "F_ENSAYO";
+        Set(varVirFEnsayo; Value(ThisItem.K));;
+        Set(varVirFPlotT; "");;
+        Set(varVirPick; false);;
+        Select(btnVirAplicar);
+    "F_CULTIVO";
+        Set(varVirFCultivo; ThisItem.K);;
+        Set(varVirPick; false);;
+        Select(btnVirAplicar);
+    "F_PLOT";
+        Set(varVirFPlotT; ThisItem.K);;
+        Set(varVirPick; false);;
+        Select(btnVirAplicar);
+    "F_VARIEDAD";
+        Set(varVirFVariedad; ThisItem.K);;
+        Set(varVirPick; false);;
+        Select(btnVirAplicar);
+    "F_SINTOMA";
+        Set(varVirFSintoma; ThisItem.K);;
+        Set(varVirPick; false);;
+        Select(btnVirAplicar)
+)
+
+--------------------------------------------------------------------------------
+Control   : btnVirPickTodos
+Tipo      : Botón · en cntVirPickBody
+Propiedad : OnSelect
+Fórmula completa:
+
+Switch(varVirPickModo;
+    "F_ENSAYO"; Set(varVirFEnsayo; 0);; Set(varVirFPlotT; "");
+    "F_CULTIVO"; Set(varVirFCultivo; "");
+    "F_PLOT"; Set(varVirFPlotT; "");
+    "F_VARIEDAD"; Set(varVirFVariedad; "");
+    "F_SINTOMA"; Set(varVirFSintoma; ""));;
+Set(varVirPick; false);;
+Select(btnVirAplicar)
+
+
+================================================================================
+PASO 5 · DASHBOARD
+================================================================================
+
+--------------------------------------------------------------------------------
+Control   : galVirFiltros
+Tipo      : Galería · en cntVirDash
+Propiedad : Items
+Fórmula completa:
+
+Table(
+    {K: "F_ENSAYO"; L: "Ensayo";
+     V: If(varVirFEnsayo = 0; "Todos"; LookUp(colVirEnsayos; ID = varVirFEnsayo).NOMBRE);
+     A: varVirFEnsayo <> 0};
+    {K: "F_CULTIVO"; L: "Cultivo"; V: If(varVirFCultivo = ""; "Todos"; varVirFCultivo); A: varVirFCultivo <> ""};
+    {K: "F_PLOT"; L: "Plot";
+     V: If(Len(varVirFPlotT) = 0; "Todos"; varVirFPlotT);
+     A: Len(varVirFPlotT) > 0};
+    {K: "F_VARIEDAD"; L: "Variedad"; V: If(varVirFVariedad = ""; "Todas"; varVirFVariedad); A: varVirFVariedad <> ""};
+    {K: "F_SINTOMA"; L: "Síntoma"; V: If(varVirFSintoma = ""; "Todos"; varVirFSintoma); A: varVirFSintoma <> ""};
+    {K: "LIMPIAR"; L: "✕ Limpiar"; V: ""; A: false};
+    {K: "EXPORTAR"; L: "⬇ Excel con fotos"; V: ""; A: false}
+)
+
+--------------------------------------------------------------------------------
+Control   : el botón de la plantilla de galVirFiltros (el chip de cada filtro)
+Propiedad : OnSelect
+Fórmula completa:
+
+Switch(ThisItem.K;
+    "LIMPIAR";
+        Set(varVirFEnsayo; 0);; Set(varVirFCultivo; "");; Set(varVirFPlotT; "");;
+        Set(varVirFVariedad; "");; Set(varVirFSintoma; "");;
+        Reset(txtVirBuscar);; Select(btnVirAplicar);
+    "EXPORTAR";
+        Select(btnVirExportar);
+    Set(varVirPickModo; ThisItem.K);;
+    Set(varVirPickActual;
+        Switch(ThisItem.K;
+            "F_ENSAYO"; Text(varVirFEnsayo);
+            "F_CULTIVO"; varVirFCultivo;
+            "F_PLOT"; varVirFPlotT;
+            "F_VARIEDAD"; varVirFVariedad;
+            varVirFSintoma));;
+    Reset(txtVirPickBuscar);;
+    Set(varVirPick; true)
+)
+
+--------------------------------------------------------------------------------
+Control   : btnVirAplicar
+Tipo      : Botón auxiliar · en scrVirosis
+Propiedad : OnSelect
+Fórmula completa:
+
+ClearCollect(colVirEnsScope;
+    Filter(colVirEnsayos;
+        CICLO_ID in colVirCiclosPer.ID;
+        varVirFEnsayo = 0 Or ID = varVirFEnsayo;
+        varVirFCultivo = "" Or CULTIVO = varVirFCultivo));;
+ClearCollect(colVirPlotsScope;
+    Filter(colVirPlotsDash;
+        ENSAYO_ID in colVirEnsScope.ID;
+        Len(varVirFPlotT) = 0 Or Upper(Trim(PLOT)) = Upper(varVirFPlotT);
+        varVirFVariedad = "" Or VARIEDAD = varVirFVariedad));;
+ClearCollect(colVirRegF;
+    Filter(colVirReg;
+        varVirFEnsayo = 0 Or ENSAYO_ID = varVirFEnsayo;
+        varVirFCultivo = "" Or CULTIVO = varVirFCultivo;
+        Len(varVirFPlotT) = 0 Or Upper(Trim(PLOT)) = Upper(varVirFPlotT);
+        varVirFVariedad = "" Or VARIEDAD = varVirFVariedad;
+        varVirFSintoma = "" Or ("; " & varVirFSintoma & ";") in ("; " & SINTOMAS & ";")));;
+Set(varVirKRet; Sum(colVirRegF; RETIRADAS));;
+Set(varVirKPob;
+    With({pp: Sum(colVirPlotsScope; Coalesce(POBLACION; 0))};
+        If((Len(varVirFPlotT) > 0 Or varVirFVariedad <> "") And pp > 0;
+            pp;
+            Sum(colVirEnsScope; Coalesce(POBLACION; varVirPobDef)))));;
+Set(varVirKInc; If(varVirKPob > 0; varVirKRet / varVirKPob * 100; 0));;
+Set(varVirKReg; CountRows(colVirRegF));;
+ClearCollect(colVirPorEnsayo;
+    Sort(
+        ForAll(Distinct(colVirRegF; ENSAYO_ID) As E;
+            With({ret: Sum(Filter(colVirRegF; ENSAYO_ID = E.Value); RETIRADAS);
+                  pob: Coalesce(LookUp(colVirEnsayos; ID = E.Value).POBLACION; varVirPobDef)};
+                {ENSAYO_ID: E.Value;
+                 ENSAYO: Coalesce(LookUp(colVirEnsayos; ID = E.Value).NOMBRE; "Ensayo " & E.Value);
+                 RETIRADAS: ret;
+                 POBLACION: pob;
+                 INCIDENCIA: If(pob > 0; ret / pob * 100; 0)}));
+        RETIRADAS; SortOrder.Descending));;
+ClearCollect(colVirPieBase;
+    ForAll(Sequence(Min(CountRows(colVirPorEnsayo); 7)) As i;
+        With({e: Index(colVirPorEnsayo; i.Value)};
+            {ETQ: e.ENSAYO; RET: e.RETIRADAS; INC: e.INCIDENCIA;
+             COLOR: Index(colVirPaleta; i.Value).HEX})));;
+If(CountRows(colVirPorEnsayo) > 7;
+    Collect(colVirPieBase;
+        {ETQ: "Otros (" & (CountRows(colVirPorEnsayo) - 7) & ")";
+         RET: Sum(LastN(colVirPorEnsayo; CountRows(colVirPorEnsayo) - 7); RETIRADAS);
+         INC: -1;
+         COLOR: "#9CA3AF"}));;
+ClearCollect(colVirPie;
+    ForAll(Sequence(CountRows(colVirPieBase)) As i;
+        With({p: Index(colVirPieBase; i.Value)};
+            {ETQ: p.ETQ; RET: p.RET; INC: p.INC; COLOR: p.COLOR;
+             PCT: p.RET / Max(varVirKRet; 1) * 100;
+             ACUM: Sum(FirstN(colVirPieBase; i.Value - 1); RET) / Max(varVirKRet; 1) * 100})));;
+Set(varVirGran; If(DateDiff(varVirIni; varVirFin; TimeUnit.Days) > 92; 7; 1));;
+Set(varVirNBk; RoundDown(DateDiff(varVirIni; varVirFin; TimeUnit.Days) / varVirGran; 0) + 1);;
+ClearCollect(colVirLinea;
+    ForAll(Sequence(varVirNBk; 0) As b;
+        {BK: b.Value;
+         RET: Sum(Filter(colVirRegF; RoundDown(DateDiff(varVirIni; FECHA; TimeUnit.Days) / varVirGran; 0) = b.Value); RETIRADAS)}));;
+Set(varVirLinMax; Max(Max(colVirLinea; RET); 1));;
+ClearCollect(colVirSint;
+    Sort(
+        ForAll(Filter(colVirCatalogo; TIPO = "SINTOMA" And ACTIVO) As S;
+            With({r: Filter(colVirRegF; ("; " & S.NOMBRE & ";") in ("; " & SINTOMAS & ";"))};
+                {SINTOMA: S.NOMBRE;
+                 COLOR: Coalesce(S.COLOR; "#9CA3AF");
+                 NREG: CountRows(r);
+                 PLANTAS: Sum(r; RETIRADAS)}));
+        PLANTAS; SortOrder.Descending));;
+Set(varVirSintMax; Max(Max(colVirSint; PLANTAS); 1));;
+ClearCollect(colVirTop;
+    Sort(
+        ForAll(Distinct(colVirRegF; ENSAYO_ID & "|" & Upper(Trim(PLOT))) As P;
+            With({r: Filter(colVirRegF; ENSAYO_ID & "|" & Upper(Trim(PLOT)) = P.Value)};
+            With({f: First(r)};
+            With({ret: Sum(r; RETIRADAS);
+                  pp: Coalesce(LookUp(colVirPlotsDash; ENSAYO_ID = f.ENSAYO_ID And Upper(Trim(PLOT)) = Upper(Trim(f.PLOT))).POBLACION; 0);
+                  pe: Coalesce(LookUp(colVirEnsayos; ID = f.ENSAYO_ID).POBLACION; varVirPobDef)};
+                {PLOT_ID: f.PLOT_ID;
+                 PLOT: Trim(f.PLOT);
+                 ENSAYO: f.ENSAYO;
+                 VARIEDAD: f.VARIEDAD;
+                 RET: ret;
+                 POB: If(pp > 0; pp; pe);
+                 BASEP: pp > 0;
+                 INC: If(pp > 0; ret / pp * 100; ret / Max(pe; 1) * 100);
+                 NREG: CountRows(r);
+                 ULT: First(Sort(r; FECHA; SortOrder.Descending)).FECHA}))));
+        RET; SortOrder.Descending));;
+Set(varVirKPlots; CountRows(Filter(colVirTop; RET > 0)));;
+Set(varVirKAlerta; CountRows(Filter(colVirTop; INC >= varVirUmbAlta)))
+
+--------------------------------------------------------------------------------
+Control   : galVirKpis
+Tipo      : Galería · en cntVirDash
+Propiedad : Items
+Fórmula completa:
+
+Table(
+    {T: "Incidencia";
+     V: Round(varVirKInc; 2) & " %";
+     S: If(varVirKInc >= varVirUmbAlta; "Alta"; varVirKInc >= varVirUmbMedia; "Media"; "Baja") &
+        " · " & varVirKRet & " de " & varVirKPob & " pl";
+     C: If(varVirKInc >= varVirUmbAlta; "#B91C1C"; varVirKInc >= varVirUmbMedia; "#B45309"; "#15803D")};
+    {T: "Plantas retiradas"; V: Text(varVirKRet); S: varVirKReg & " registros"; C: "#14532D"};
+    {T: "Plots afectados"; V: Text(varVirKPlots);
+     S: "de " & CountRows(colVirTop) & " plots evaluados"; C: "#14532D"};
+    {T: "Plots en alerta"; V: Text(varVirKAlerta);
+     S: "incidencia ≥ " & varVirUmbAlta & " %";
+     C: If(varVirKAlerta > 0; "#B91C1C"; "#15803D")}
+)
+
+--------------------------------------------------------------------------------
+Control   : galVirTop
+Tipo      : Galería · en cntVirCardTop
+Propiedad : OnSelect
+Fórmula completa:
+
+Set(varVirFPlotT; ThisItem.PLOT);;
+Select(btnVirAplicar);;
+Notify("Filtrado por plot " & ThisItem.PLOT; NotificationType.Information; 1500)
+
+--------------------------------------------------------------------------------
+Control   : lblVirTopPob
+Tipo      : Etiqueta · plantilla de galVirTop
+Propiedad : Text
+Fórmula   : If(ThisItem.BASEP; Text(ThisItem.POB); ThisItem.POB & "*")
+
+--------------------------------------------------------------------------------
+Control   : lblVirTopTit
+Tipo      : Etiqueta · en cntVirCardTop
+Propiedad : Text
+Fórmula   : "Plots con más plantas retiradas (toca un plot para filtrar) · * = plantas del ensayo"
+
+
+================================================================================
+PASO 6 · PLOTS: SE AGREGAN SOLOS, PLANTAS OPCIONALES E HISTORIAL POR FECHA
+================================================================================
+  Cómo funciona:
+  • Cada plot que escribas por primera vez en un ensayo se agrega SOLO a la lista de
+    plots (lo hace btnVirCapGuardar, paso 3). No tienes que crearlos antes.
+  • En Configuración → Plots, al elegir el ensayo, ves todos los plots que se han ido
+    agregando, con sus registros, plantas retiradas y última fecha.
+  • Plantas por plot: OPCIONAL. Si escribes las plantas de un plot en su caja, la
+    tabla de plots y la incidencia al filtrar ese plot usan ese número; si no, se usan
+    las plantas del ensayo.
+  • Historial por fecha: toca la línea "ver historial ›" de un plot. Te lleva al
+    Dashboard filtrado por ese ensayo y ese plot. Ahí eliges el periodo (Ciclo, Hoy,
+    7 d, 30 d, Año o las fechas) y la lista de registros, la gráfica por día y los
+    indicadores muestran solo ese plot en ese periodo. Las fotos de cada registro se
+    ven en su detalle.
+
+--------------------------------------------------------------------------------
+Control   : lblVirPlVar
+Tipo      : Etiqueta · plantilla de galVirPlotsCfg (Configuración → Plots)
+Propiedad : Text
+Fórmula completa:
+
+With({r: Filter(colVirReg; ENSAYO_ID = ThisItem.ENSAYO_ID And Upper(Trim(PLOT)) = Upper(Trim(ThisItem.PLOT)))};
+    If(IsBlank(ThisItem.VARIEDAD); ""; ThisItem.VARIEDAD & " · ") &
+    CountRows(r) & " registros · " & Sum(r; RETIRADAS) & " pl retiradas" &
+    If(CountRows(r) > 0; " · último " & Text(Max(r; FECHA); "dd/mm/yyyy"); "") &
+    "   ·   ver historial ›"
+)
+
+Propiedad : OnSelect
+Fórmula completa:
+
+Set(varVirFEnsayo; ThisItem.ENSAYO_ID);;
+Set(varVirFCultivo; "");;
+Set(varVirFVariedad; "");;
+Set(varVirFSintoma; "");;
+Set(varVirFPlotT; Trim(ThisItem.PLOT));;
+Set(varVirVista; "DASH");;
+Select(btnVirAplicar)
+
+Propiedad : Color
+Fórmula   : RGBA(20; 83; 45; 1)
+
+  (Los conteos de esta línea son del periodo cargado en el Dashboard. Si quieres ver
+   todo el ciclo, en el Dashboard toca "Ciclo".)
+
+--------------------------------------------------------------------------------
+Control   : txtVirPlPob
+Tipo      : Entrada de texto · plantilla de galVirPlotsCfg
+Propiedad : HintText
+Fórmula   : "Plantas (opcional)"
+  (Su OnChange actual ya guarda la población del plot; no cambia.)
+
+--------------------------------------------------------------------------------
+Nota: el formulario de alta manual de plots y la importación desde Excel de esa
+pestaña siguen funcionando, por si quieres cargar plots con anticipación.
+
+
+================================================================================
+PRUEBAS
+================================================================================
+  [ ] Configuración → Ensayos: el ensayo nuevo pide plantas; los existentes muestran
+      la caja de plantas y al cambiarla avisa "Plantas del ensayo … = n".
+  [ ] Captura: elegir ensayo → el selector se cierra (ya no abre lista de plots).
+  [ ] Escribir "X503", 2 plantas retiradas, síntoma → Guardar.
+      La línea de info muestra "Plantas del ensayo: 1225 · Retiradas en el ensayo …".
+  [ ] Guardar y siguiente: queda el ensayo, la caja del plot se vacía.
+  [ ] Escanear un QR de plot configurado: la caja del plot se llena sola.
+  [ ] Dashboard: incidencia = retiradas ÷ plantas del ensayo; dona por ensayo.
+  [ ] Tabla de plots: aparece X503 con "1225*"; tocarlo filtra por ese plot.
+  [ ] Filtro Plot: lista los plots con registros; "Quitar este filtro" vuelve a todos.
+  [ ] Editar un registro: la caja del plot muestra el plot guardado.
+  [ ] Exportar a Excel sigue funcionando.
+  [ ] Escribir un plot nuevo (ej. X600) y guardar: aparece solo en Configuración → Plots
+      del ensayo, con "1 registros · n pl retiradas".
+  [ ] Tocar "ver historial ›" de un plot: abre el Dashboard con Ensayo y Plot filtrados;
+      al cambiar a 7 d, 30 d o Año, la lista muestra solo ese plot en ese periodo.
+  [ ] Poner plantas a un plot (ej. 40): en la tabla de plots aparece 40 (sin *).
