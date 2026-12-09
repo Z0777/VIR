@@ -1,0 +1,44 @@
+SECCIÓN MONITOREO COMPLETA (cntMon) · CÓMO REEMPLAZARLA
+================================================================================
+
+QUÉ TRAE cntMon_Completo.txt (184 controles, todo ya corregido)
+  cntMon
+     cntMonHead      título, rol, ⟳ y btnMonCargarConf (con semana actual)
+     galMonTabs      Mapa · Matriz · Análisis semanal · Configuración (por rol)
+     cntMonBarra     cultivo / invernadero / nave, año, semana, fechas, Enviar
+                     + botones auxiliares ocultos
+     cntMonMapa      mapa por planta: fila de números de planta y una fila por
+                     hilera (H1, H2…) con un cuadro por planta
+     cntMonMatriz    matriz de evaluación
+     cntMonAn        análisis semanal (mapa de calor y gráficas corregidas)
+     cntMonConf      configuración: invernaderos y naves, plagas, usuarios
+
+  Ya incluye todos los cambios: btnMonCargarConf.OnSelect, galMonTabs.Items,
+  btnMonTabs.OnSelect, el mapa nuevo y las gráficas sin coma decimal.
+  NO hay que cambiar ninguna propiedad a mano después de pegar.
+
+NO VAN EN ESTE ARCHIVO (siguen igual, a nivel de pantalla)
+  cntMonPop  (popups de Configuración, Fase 1)
+  cntMonCap  (popups de captura, leyenda, detalle y visor, Fase 2)
+  Si ya los tienes pegados, no los toques.
+
+PASOS
+  1) Envía antes los pendientes ("Enviar N pendientes"), si hay.
+  2) En el árbol borra cntMon (scrPlanificador > cntRoot > cntMon).
+     Se borran con él cntMonBarra, cntMonMapa, cntMonMatriz, cntMonAn y
+     cntMonConf: todos vienen en el archivo nuevo.
+  3) Abre cntMon_Completo.txt → selecciona todo → copiar.
+  4) Selecciona cntAnalisis (dentro de cntRoot) → Ctrl+V.
+  5) Comprueba que cntMon quedó dentro de cntRoot y que ningún control
+     terminó en "_1" (si alguno, había un control viejo con ese nombre:
+     bórralo y quita el "_1").
+  6) Si borraste a mano antes camMonP o addMonPGal: esos van en cntMonCap,
+     no en cntMon, así que no se pierden con este reemplazo.
+  7) Toca "Monitoreo" en el menú (F5) para que cargue la configuración y la
+     semana actual.
+
+PRUEBAS RÁPIDAS
+  [ ] Año 2026, semana actual y fechas Desde/Hasta llenas.
+  [ ] Mapa: números de planta arriba, H1–H4 a la izquierda, 100 cuadros por fila.
+  [ ] Tocar un cuadro abre el popup "Hilera X · Planta Y".
+  [ ] Pestañas Matriz, Análisis semanal y Configuración funcionan.
