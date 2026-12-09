@@ -1,0 +1,135 @@
+CORRECCIÓN · MAPA POR PLANTA (Monitoreo de plagas y enfermedades)
+App: Plagicidas / Planificador · pantalla scrPlanificador
+========================================================================================
+
+QUÉ PASABA
+  1. Las plantas salían en columnas verticales separadas (como en tu captura).
+     El mapa anterior era UNA galería con WrapCount = plantas por hilera + 1
+     (101 columnas para tu nave de 100 plantas). Power Apps no acepta tantas
+     columnas en una galería: las recorta y acomoda los cuadros en pocas columnas
+     hacia abajo, por eso los números 100, 90, 80… quedaron apilados.
+  2. El año decía 1900 y la semana y las fechas estaban vacías: falta el cambio
+     de btnMonCargarConf de la Fase 2 (punto 2.6), que pone la semana actual.
+
+CÓMO QUEDA AHORA (sin límite de columnas)
+  • Fila de arriba: números de planta (1, 5, 10, 15…, o al revés si la nave
+    numera de derecha a izquierda).
+  • Debajo, UNA FILA POR HILERA: a la izquierda su nombre (H1, H2, H3…) y a la
+    derecha un cuadro por planta, en una galería horizontal propia de esa hilera.
+  • Con tu nave INV2 · Nave 1 (12 hileras × 100 plantas): 4 hileras por página
+    (H1–H4, H5–H8, H9–H12), 100 cuadros por fila y desplazamiento a la derecha.
+  • No cambia nada más: colores, popup de planta, "Guardar y siguiente",
+    pendientes y leyenda funcionan igual (usan la misma colección colMonCeldas).
+
+
+========================================================================================
+1. REEMPLAZAR EL MAPA (Fase 2)
+========================================================================================
+  1) En el árbol borra el contenedor cntMonMapa
+     (scrPlanificador > cntRoot > cntMon > cntMonMapa).
+  2) Abre Fase2_B4_cntMonMapa.txt (versión nueva) → selecciona todo → copiar.
+  3) Selecciona cntMonBarra → Ctrl+V.
+  4) cntMonMapa debe quedar dentro de cntMon, justo debajo de cntMonBarra
+     (Reordenar → Subir/Bajar si hace falta). Ningún control debe terminar en "_1".
+
+  Estructura nueva (Bloque 4 → scrPlanificador > cntRoot > cntMon):
+   cntMonMapa  [Contenedor]
+      cntMonMapBar  [Contenedor]
+         lblMonMapCnt  [Etiqueta]
+         btnMonLeyenda  [Botón]
+         lblMonMapEsp  [Etiqueta]
+         cntMonMapPag  [Contenedor]
+            icoMonMapPagAnt  [Icono moderno]
+            lblMonMapPag  [Etiqueta]
+            icoMonMapPagSig  [Icono moderno]
+      lblMonMapMsg  [Etiqueta]
+      cntMonMapScroll  [Contenedor]
+         cntMonMapGrid  [Contenedor]
+            cntMonCabFila  [Contenedor]
+               lblMonCabEsq  [Etiqueta]
+               galMonCab  [Galería horizontal]
+                  lblMonCabT  [Etiqueta]
+            galMonFil  [Galería vertical]
+               lblMonFilH  [Etiqueta]
+               galMonCel  [Galería horizontal]
+                  btnMonCel  [Botón]
+      lblMonMapNota  [Etiqueta]
+
+  galMonCab ......... fila de números de planta
+  galMonFil ......... una fila por hilera (etiqueta lblMonFilH = "H" & número)
+  galMonCel ......... galería horizontal DENTRO de cada fila: una celda por planta
+  btnMonCel ......... la planta (color, borde azul si falta enviar, ▪ si tiene foto)
+
+
+========================================================================================
+2. SI YA PEGASTE LA FASE 4 (Análisis semanal)
+========================================================================================
+  El mapa de calor tenía el mismo problema.
+  1) Borra cntMonAn (scrPlanificador > cntRoot > cntMon > cntMonAn).
+  2) Pega Fase4_B7_cntMonAn.txt (versión nueva) seleccionando cntMonMatriz.
+  3) Debe quedar debajo de cntMonMatriz.
+  (Esta versión ya incluye la corrección de las gráficas con coma decimal.)
+
+
+========================================================================================
+3. AÑO 1900 Y SEMANA VACÍA (si no aplicaste el punto 2.6 de la Fase 2)
+========================================================================================
+  Control   : btnMonCargarConf
+  Tipo      : Botón (oculto)
+  Ubicación : scrPlanificador > cntRoot > cntMon > cntMonHead
+  Propiedad : OnSelect
+  Fórmula completa:
+
+Concurrent(
+    ClearCollect(colMonSitios; Sort(MON_SITIOS; Title));
+    ClearCollect(colMonNaves; Sort(MON_NAVES; Title));
+    ClearCollect(colMonPlagas; Sort(MON_PLAGAS; ORDEN));
+    ClearCollect(colMonUsuarios; Sort(MON_USUARIOS; Title))
+);;
+Set(varMonRol;
+    If(CountRows(colMonUsuarios) = 0;
+        "Administrador";
+        Coalesce(LookUp(colMonUsuarios; Lower(Trim(CORREO)) = Lower(User().Email) && ACTIVO).ROL; "Visualizador")
+    )
+);;
+Set(varMonCapPop; "");;
+If(IsBlank(varMonCfTab); Set(varMonCfTab; "SIT"));;
+If(IsBlank(varMonTab) || (varMonTab = "CONF" && varMonRol <> "Administrador") || (varMonTab = "MATRIZ" && varMonRol = "Visualizador");
+    Set(varMonTab; If(varMonRol = "Administrador" && CountRows(colMonSitios) = 0; "CONF"; "MAPA"))
+);;
+If(!IsBlank(varMonSitioSel.ID); Set(varMonSitioSel; LookUp(colMonSitios; ID = varMonSitioSel.ID)));;
+If(IsBlank(varMonIni);
+    Set(varMonIni; DateAdd(Today(); 1 - Weekday(Today(); StartOfWeek.Monday); TimeUnit.Days));;
+    Set(varMonFin; DateAdd(varMonIni; 6; TimeUnit.Days))
+);;
+If(IsBlank(varMonAnScope); Set(varMonAnScope; "NAVE");; Set(varMonAnFuente; "MAPA");; Set(varMonAnModo; "J"));;
+If(IsBlank(varMonPag); Set(varMonPag; 0));;
+If(IsBlank(varMonCultivo) && CountRows(Distinct(Filter(colMonSitios; ACTIVO); CULTIVO)) = 1;
+    Set(varMonCultivo; First(Distinct(Filter(colMonSitios; ACTIVO); CULTIVO)).Value)
+);;
+If(!IsBlank(varMonCultivo);
+    ClearCollect(colMonPlagasCult; Sort(Filter(colMonPlagas; ACTIVO && (IsBlank(CULTIVOS) || CULTIVOS = "," || ("," & varMonCultivo & ",") in CULTIVOS)); ORDEN))
+);;
+If(!IsBlank(varMonSitio.ID); Set(varMonSitio; LookUp(colMonSitios; ID = varMonSitio.ID)));;
+If(!IsBlank(varMonNave.ID);
+    Set(varMonNave; LookUp(colMonNaves; ID = varMonNave.ID));;
+    Select(btnMonCargarSemana)
+)
+
+  Después de cambiarlo, toca otra vez "Monitoreo" en el menú (o el ícono ⟳ junto
+  a "Rol: Administrador") para que tome la semana actual: el año mostrará 2026,
+  la semana el número actual y Desde/Hasta el lunes y domingo de esta semana.
+
+
+========================================================================================
+4. PRUEBAS
+========================================================================================
+  [ ] Monitoreo → Melon · INV2 · Nave 1: arriba se ven los números de planta
+      (100, 95, 90… porque la nave numera de derecha a izquierda).
+  [ ] A la izquierda H1, H2, H3, H4, cada una con su fila de 100 cuadros grises.
+  [ ] Deslizar a la derecha: todas las filas se mueven juntas con los números.
+  [ ] Flecha de páginas: "Hileras 5–8 de 12", luego "9–12".
+  [ ] Tocar un cuadro: el popup dice "Hilera X · Planta Y" con la planta correcta.
+  [ ] Guardar y siguiente: el cuadro cambia de color con borde azul y abre la
+      siguiente planta de la misma hilera.
+  [ ] Año = 2026, semana actual y fechas Desde/Hasta llenas.

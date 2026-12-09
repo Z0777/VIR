@@ -80,7 +80,7 @@
                   FillPortions: =0
                   Height: =34
                   Items: |-
-                    =Table({Cod: "PROM", Txt: "Por planta"}, {Cod: "TOT", Txt: "Total"})
+                    =Table({Cod: "PROM", Txt: "Por muestra"}, {Cod: "TOT", Txt: "Total"})
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
                   ShowScrollbar: =false
@@ -129,7 +129,16 @@
                   Icon: =Icon.Reload
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  OnSelect: =Select(btnDACargar)
+                  OnSelect: |-
+                    =Set(varDAUlt, Coalesce(First(Sort(MONITOREO, FECHA, SortOrder.Descending)).FECHA, Today()));
+                    With({lun: DateAdd(Date(Year(varDAUlt), Month(varDAUlt), Day(varDAUlt)), 1 - Weekday(varDAUlt, StartOfWeek.Monday), TimeUnit.Days)},
+                        Set(varDAIni, DateAdd(lun, -49, TimeUnit.Days));
+                        Set(varDAFin, DateAdd(lun, 6, TimeUnit.Days))
+                    );
+                    Set(varDAPer, "S8");
+                    Reset(dpDAIni);
+                    Reset(dpDAFin);
+                    Select(btnDACargar)
                   PaddingBottom: =10
                   PaddingLeft: =10
                   PaddingRight: =10
@@ -181,7 +190,7 @@
                   RadiusTopRight: =8
                   Size: =10
                   Text: |-
-                    =Coalesce(varDACult, "Cultivo: todos") & "  ▾"
+                    ="Cultivo: " & Coalesce(varDACult, "todos") & "  ▾"
                   Width: =If(App.Width < 700, (Parent.Width - 12) / 3, 150)
             - btnDAPkArea:
                 Control: Classic/Button@2.2.0
@@ -213,7 +222,7 @@
                   RadiusTopRight: =8
                   Size: =10
                   Text: |-
-                    =If(IsEmpty(colDAAreas), "Área: todas", "Áreas (" & CountRows(colDAAreas) & ")") & "  ▾"
+                    =If(IsEmpty(colDAAreas), "Área: todas", CountRows(colDAAreas) = 1, "Área: " & First(colDAAreas).V, "Áreas (" & CountRows(colDAAreas) & ")") & "  ▾"
                   Width: =If(App.Width < 700, (Parent.Width - 12) / 3, 140)
             - btnDAPkNave:
                 Control: Classic/Button@2.2.0
@@ -245,7 +254,7 @@
                   RadiusTopRight: =8
                   Size: =10
                   Text: |-
-                    =Coalesce(varDANave, "Nave: todas") & "  ▾"
+                    ="Nave: " & Coalesce(varDANave, "todas") & "  ▾"
                   Width: =If(App.Width < 700, (Parent.Width - 12) / 3, 130)
             - galDAPer:
                 Control: Gallery@2.15.0
@@ -442,7 +451,7 @@
                                 top: First(SortByColumns(AddColumns(Filter(colDARes, G = "Plaga"), Prom, Tot / Max(1, N)), "Prom", SortOrder.Descending)),
                                 vir: LookUp(colDARes, A = "Virus")},
                           "<div style='display:flex;flex-wrap:wrap;gap:8px;font-family:Segoe UI,Arial'>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
-                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Plantas muestreadas</div>" &
+                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Muestras (registros)</div>" &
                               "<div style='font-size:22px;font-weight:700;color:" & "#0F172A" & "'>" & Text(n, "#,##0") & "</div>" &
                               "<div style='font-size:10px;color:#94A3B8'>" & dias & " días con muestreo" & "</div></div>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
                               "<div style='font-size:11px;color:#64748B;font-weight:600'>Áreas</div>" &
@@ -451,9 +460,9 @@
                               "<div style='font-size:11px;color:#64748B;font-weight:600'>Plaga principal</div>" &
                               "<div style='font-size:22px;font-weight:700;color:" & "#B45309" & "'>" & If(n = 0 || top.Prom = 0, "—", top.P) & "</div>" &
                               "<div style='font-size:10px;color:#94A3B8'>" & If(n = 0 || top.Prom = 0, "sin presencia", Text(top.Prom, "0.00") & " individuos por planta") & "</div></div>" & "<div style='flex:1 1 150px;min-width:140px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px'>" &
-                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Plantas con virus</div>" &
-                              "<div style='font-size:22px;font-weight:700;color:" & If(n > 0 && vir.Tot / n >= 0.05, "#B91C1C", "#15803D") & "'>" & If(n = 0, "—", Text(vir.Tot / n * 100, "0.0") & " %") & "</div>" &
-                              "<div style='font-size:10px;color:#94A3B8'>" & Text(vir.Tot, "#,##0") & " plantas con síntomas" & "</div></div>" & "</div>")
+                              "<div style='font-size:11px;color:#64748B;font-weight:600'>Plantas con síntomas de virus</div>" &
+                              "<div style='font-size:22px;font-weight:700;color:" & If(vir.Tot > 0, "#B91C1C", "#15803D") & "'>" & If(n = 0, "—", Text(vir.Tot, "#,##0")) & "</div>" &
+                              "<div style='font-size:10px;color:#94A3B8'>" & If(n = 0, "", Text(vir.Tot / n, "0.00") & " por muestra · " & vir.Pos & " muestras con virus") & "</div></div>" & "</div>")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
@@ -523,7 +532,7 @@
                                     LayoutMinWidth: =0
                                     Size: =9
                                     Text: |-
-                                      =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                                      =If(varDAModo = "PROM", "Promedio de individuos por muestra (registro de MONITOREO)", "Total de individuos contados")
                                     VerticalAlign: =VerticalAlign.Middle
                               - imgDAMosca:
                                   Control: Image@2.2.3
@@ -535,13 +544,13 @@
                                       With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                       "data:image/svg+xml;utf8," & EncodeUrl(
                                       "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#7A5C0A'/><text x='68' y='16' fill='#334155'>Mosca blanca</text>" &
-                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por muestra", "total de individuos") & "</text>" &
                                       If(n = 0,
                                           "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                          "<polyline fill='none' stroke='#7A5C0A' stroke-width='2' stroke-linejoin='round' points='" & Concat(colDAG, Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "," & Text(244 - 214 * Mosca / mx, "[$-en-US]0.0"), " ") & "'/>" &
-                                          If(n <= 45, Concat(colDAG, "<circle cx='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' cy='" & Text(244 - 214 * Mosca / mx, "[$-en-US]0.0") & "' r='3' fill='#7A5C0A' stroke='white' stroke-width='1'/>"), "") &
-                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                          "<polyline fill='none' stroke='#7A5C0A' stroke-width='2' stroke-linejoin='round' points='" & Concat(colDAG, Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "," & Substitute(Text(Round(244 - 214 * Mosca / mx, 1)), ",", "."), " ") & "'/>" &
+                                          If(n <= 45, Concat(colDAG, "<circle cx='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' cy='" & Substitute(Text(Round(244 - 214 * Mosca / mx, 1)), ",", ".") & "' r='3' fill='#7A5C0A' stroke='white' stroke-width='1'/>"), "") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                       ) & "</svg>")))
                                     ImagePosition: =ImagePosition.Fit
                                     LayoutMinHeight: =0
@@ -595,7 +604,7 @@
                                     LayoutMinWidth: =0
                                     Size: =9
                                     Text: |-
-                                      =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados") & " · línea punteada = promedio del periodo"
+                                      =If(varDAModo = "PROM", "Promedio de individuos por muestra (registro de MONITOREO)", "Total de individuos contados") & " · línea punteada = promedio del periodo"
                                     VerticalAlign: =VerticalAlign.Middle
                               - imgDATrips:
                                   Control: Image@2.2.3
@@ -607,14 +616,14 @@
                                       With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                       "data:image/svg+xml;utf8," & EncodeUrl(
                                       "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#B5541A'/><text x='68' y='16' fill='#334155'>Trips</text><line x1='107.5' x2='121.5' y1='12' y2='12' stroke='#111827' stroke-width='2' stroke-dasharray='4 3'/><text x='125.5' y='16' fill='#334155'>Promedio del periodo</text>" &
-                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por muestra", "total de individuos") & "</text>" &
                                       If(n = 0,
                                           "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                          "<polyline fill='none' stroke='#B5541A' stroke-width='2' stroke-linejoin='round' points='" & Concat(colDAG, Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "," & Text(244 - 214 * Trips / mx, "[$-en-US]0.0"), " ") & "'/>" &
-                                          If(n <= 45, Concat(colDAG, "<circle cx='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' cy='" & Text(244 - 214 * Trips / mx, "[$-en-US]0.0") & "' r='3' fill='#B5541A' stroke='white' stroke-width='1'/>"), "") &
-                                          With({av: Average(colDAG, Trips)}, "<line x1='60' x2='660' y1='" & Text(244 - 214 * av / mx, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * av / mx, "[$-en-US]0.0") & "' stroke='#111827' stroke-width='1.5' stroke-dasharray='6 4'/>" & "<text x='656' y='" & Text(244 - 214 * av / mx - 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#111827' font-size='10'>Promedio " & Text(av, If(mx < 10, "0.00", "0")) & "</text>") &
-                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                          "<polyline fill='none' stroke='#B5541A' stroke-width='2' stroke-linejoin='round' points='" & Concat(colDAG, Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "," & Substitute(Text(Round(244 - 214 * Trips / mx, 1)), ",", "."), " ") & "'/>" &
+                                          If(n <= 45, Concat(colDAG, "<circle cx='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' cy='" & Substitute(Text(Round(244 - 214 * Trips / mx, 1)), ",", ".") & "' r='3' fill='#B5541A' stroke='white' stroke-width='1'/>"), "") &
+                                          With({av: Average(colDAG, Trips)}, "<line x1='60' x2='660' y1='" & Substitute(Text(Round(244 - 214 * av / mx, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 214 * av / mx, 1)), ",", ".") & "' stroke='#111827' stroke-width='1.5' stroke-dasharray='6 4'/>" & "<text x='656' y='" & Substitute(Text(Round(244 - 214 * av / mx - 4, 1)), ",", ".") & "' text-anchor='end' fill='#111827' font-size='10'>Promedio " & Text(av, If(mx < 10, "0.00", "0")) & "</text>") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                       ) & "</svg>")))
                                     ImagePosition: =ImagePosition.Fit
                                     LayoutMinHeight: =0
@@ -668,7 +677,7 @@
                               LayoutMinWidth: =0
                               Size: =9
                               Text: |-
-                                ="Total, promedio por planta muestreada y % de plantas con presencia en el periodo"
+                                ="Total, promedio por muestra y % de muestras con presencia de cada plaga en el periodo"
                               VerticalAlign: =VerticalAlign.Middle
                         - htmlDATabla:
                             Control: HtmlViewer@2.1.0
@@ -677,14 +686,14 @@
                               Font: =Font.'Segoe UI'
                               HtmlText: |-
                                 ="<div style='font-family:Segoe UI,Arial;font-size:12px;color:#0F172A'><table style='border-collapse:collapse;width:100%'>" &
-                                "<tr style='color:#64748B;text-align:left'><th style='padding:5px 6px'>Plaga / enfermedad</th><th style='padding:5px 6px;text-align:right'>Total</th><th style='padding:5px 6px;text-align:right'>Por planta</th><th style='padding:5px 6px'>Plantas con presencia</th></tr>" &
+                                "<tr style='color:#64748B;text-align:left'><th style='padding:5px 6px'>Plaga / enfermedad</th><th style='padding:5px 6px;text-align:right'>Total</th><th style='padding:5px 6px;text-align:right'>Por muestra</th><th style='padding:5px 6px'>Muestras con presencia</th></tr>" &
                                 Concat(Sort(colDARes, O),
                                     "<tr style='border-top:1px solid #F1F5F9'><td style='padding:5px 6px;white-space:nowrap'><span style='display:inline-block;width:9px;height:9px;border-radius:2px;background:" & C & ";margin-right:6px'></span>" & P &
                                     "<span style='color:#94A3B8;font-size:10px'> · " & G & "</span></td>" &
                                     "<td style='padding:5px 6px;text-align:right'>" & Text(Tot, "#,##0") & "</td>" &
                                     "<td style='padding:5px 6px;text-align:right'><b>" & If(N = 0, "—", Text(Tot / N, "0.00")) & "</b></td>" &
                                     "<td style='padding:5px 6px'><div style='display:flex;align-items:center;gap:6px'><div style='width:140px;height:10px;background:#F1F5F9;border-radius:5px'>" &
-                                    "<div style='height:10px;border-radius:5px;background:" & C & ";width:" & Text(If(N = 0, 0, Min(100, Pos / N * 100)), "[$-en-US]0") & "%'></div></div>" &
+                                    "<div style='height:10px;border-radius:5px;background:" & C & ";width:" & Text(Round(If(N = 0, 0, Min(100, Pos / N * 100)), 0)) & "%'></div></div>" &
                                     "<span>" & If(N = 0, "—", Text(Pos / N * 100, "0.0") & " %") & "</span></div></td></tr>"
                                 ) & "</table></div>"
                               LayoutMinHeight: =0
@@ -758,7 +767,7 @@
                               LayoutMinWidth: =0
                               Size: =9
                               Text: |-
-                                =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                                =If(varDAModo = "PROM", "Promedio de individuos por muestra (registro de MONITOREO)", "Total de individuos contados")
                               VerticalAlign: =VerticalAlign.Middle
                         - imgDAPlaMay:
                             Control: Image@2.2.3
@@ -770,13 +779,13 @@
                                 With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                 "data:image/svg+xml;utf8," & EncodeUrl(
                                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#B5541A'/><text x='68' y='16' fill='#334155'>Trips</text><rect x='107.5' y='6' width='12' height='12' rx='2' fill='#7A5C0A'/><text x='125.5' y='16' fill='#334155'>Mosca blanca</text>" &
-                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por muestra", "total de individuos") & "</text>" &
                                 If(n = 0,
                                     "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 2, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Trips / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 2 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Trips / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#B5541A'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 2, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Mosca / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 2 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Mosca / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#7A5C0A'/>") &
-                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 2, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 214 * Trips / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 2 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(214 * Trips / mx, 1)), ",", ".") & "' rx='1.5' fill='#B5541A'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 2, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 214 * Mosca / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 2 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(214 * Mosca / mx, 1)), ",", ".") & "' rx='1.5' fill='#7A5C0A'/>") &
+                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                 ) & "</svg>")))
                               ImagePosition: =ImagePosition.Fit
                               LayoutMinHeight: =0
@@ -830,7 +839,7 @@
                               LayoutMinWidth: =0
                               Size: =9
                               Text: |-
-                                =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                                =If(varDAModo = "PROM", "Promedio de individuos por muestra (registro de MONITOREO)", "Total de individuos contados")
                               VerticalAlign: =VerticalAlign.Middle
                         - imgDAPlaMen:
                             Control: Image@2.2.3
@@ -842,17 +851,17 @@
                                 With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                 "data:image/svg+xml;utf8," & EncodeUrl(
                                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Ácaro blanco</text><rect x='151.6' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='169.6' y='16' fill='#334155'>Araña roja</text><rect x='240.6' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='258.6' y='16' fill='#334155'>Fungus gnat</text><rect x='335.9' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='353.9' y='16' fill='#334155'>Gusano / larva</text><rect x='50' y='22' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='68' y='32' fill='#334155'>Picudo del chile</text><rect x='176.8' y='22' width='12' height='12' rx='2' fill='#6A1B9A'/><text x='194.8' y='32' fill='#334155'>Pulgón</text>" &
-                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por muestra", "total de individuos") & "</text>" &
                                 If(n = 0,
                                     "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 198 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * AcaroBlanco / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * AcaroBlanco / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5BA33B'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * AranaRoja / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * AranaRoja / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#2E3A87'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 2 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * FungusGnat / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * FungusGnat / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#B08D1E'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 3 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Gusano / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Gusano / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#7B1E24'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 4 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Picudo / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Picudo / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5DA9E9'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 5 * sl * 0.8 / 6, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Pulgon / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 6 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Pulgon / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#6A1B9A'/>") &
-                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 198 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 198 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 198 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 6, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * AcaroBlanco / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 6 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * AcaroBlanco / mx, 1)), ",", ".") & "' rx='1.5' fill='#5BA33B'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 6, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * AranaRoja / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 6 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * AranaRoja / mx, 1)), ",", ".") & "' rx='1.5' fill='#2E3A87'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 2 * sl * 0.8 / 6, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * FungusGnat / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 6 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * FungusGnat / mx, 1)), ",", ".") & "' rx='1.5' fill='#B08D1E'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 3 * sl * 0.8 / 6, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Gusano / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 6 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Gusano / mx, 1)), ",", ".") & "' rx='1.5' fill='#7B1E24'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 4 * sl * 0.8 / 6, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Picudo / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 6 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Picudo / mx, 1)), ",", ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 5 * sl * 0.8 / 6, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Pulgon / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 6 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Pulgon / mx, 1)), ",", ".") & "' rx='1.5' fill='#6A1B9A'/>") &
+                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                 ) & "</svg>")))
                               ImagePosition: =ImagePosition.Fit
                               LayoutMinHeight: =0
@@ -921,7 +930,7 @@
                               LayoutMinWidth: =0
                               Size: =9
                               Text: |-
-                                =If(varDAModo = "PROM", "Promedio de individuos por planta muestreada", "Total de individuos contados")
+                                =If(varDAModo = "PROM", "Promedio de individuos por muestra (registro de MONITOREO)", "Total de individuos contados")
                               VerticalAlign: =VerticalAlign.Middle
                         - imgDAEnf:
                             Control: Image@2.2.3
@@ -933,16 +942,16 @@
                                 With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                 "data:image/svg+xml;utf8," & EncodeUrl(
                                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Alternaria</text><rect x='139.0' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='157.0' y='16' fill='#334155'>Cenicilla</text><rect x='221.7' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='239.7' y='16' fill='#334155'>Cladosporium / Curvularia</text><rect x='405.2' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='423.2' y='16' fill='#334155'>Mildiu</text><rect x='50' y='22' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='68' y='32' fill='#334155'>Phytophthora</text>" &
-                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por planta", "total de individuos") & "</text>" &
+                                "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "promedio por muestra", "total de individuos") & "</text>" &
                                 If(n = 0,
                                     "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 198 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 198 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Alternaria / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Alternaria / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5BA33B'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Cenicilla / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Cenicilla / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#2E3A87'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 2 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Cladosporium / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Cladosporium / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#B08D1E'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 3 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Mildiu / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Mildiu / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#7B1E24'/>") &
-                                    Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 4 * sl * 0.8 / 5, "[$-en-US]0.0") & "' y='" & Text(244 - 198 * Phytophthora / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 5 - 1), "[$-en-US]0.0") & "' height='" & Text(198 * Phytophthora / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#5DA9E9'/>") &
-                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                    Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 198 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 198 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 198 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 5, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Alternaria / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 5 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Alternaria / mx, 1)), ",", ".") & "' rx='1.5' fill='#5BA33B'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 1 * sl * 0.8 / 5, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Cenicilla / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 5 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Cenicilla / mx, 1)), ",", ".") & "' rx='1.5' fill='#2E3A87'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 2 * sl * 0.8 / 5, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Cladosporium / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 5 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Cladosporium / mx, 1)), ",", ".") & "' rx='1.5' fill='#B08D1E'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 3 * sl * 0.8 / 5, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Mildiu / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 5 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Mildiu / mx, 1)), ",", ".") & "' rx='1.5' fill='#7B1E24'/>") &
+                                    Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 4 * sl * 0.8 / 5, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 198 * Phytophthora / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 5 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(198 * Phytophthora / mx, 1)), ",", ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+                                    Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                 ) & "</svg>")))
                               ImagePosition: =ImagePosition.Fit
                               LayoutMinHeight: =0
@@ -1009,7 +1018,7 @@
                                     LayoutMinWidth: =0
                                     Size: =9
                                     Text: |-
-                                      =If(varDAModo = "PROM", "% de plantas muestreadas", "Número de plantas")
+                                      =If(varDAModo = "PROM", "Plantas con síntomas por muestra", "Total de plantas con síntomas")
                                     VerticalAlign: =VerticalAlign.Middle
                               - imgDAVir:
                                   Control: Image@2.2.3
@@ -1020,13 +1029,13 @@
                                       =With({n: CountRows(colDAG), mx0: Max(Coalesce(Max(colDAG, Virus), 0), 0)},
                                       With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                       "data:image/svg+xml;utf8," & EncodeUrl(
-                                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#C2410C'/><text x='68' y='16' fill='#334155'>Plantas con virus (GV)</text>" &
-                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "% de plantas", "plantas") & "</text>" &
+                                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#C2410C'/><text x='68' y='16' fill='#334155'>Plantas con síntomas de virus (GV)</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "plantas por muestra", "plantas con síntomas") & "</text>" &
                                       If(n = 0,
                                           "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                          Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 1, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Virus / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 1 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Virus / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#C2410C'/>") &
-                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                          Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 1, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 214 * Virus / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 1 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(214 * Virus / mx, 1)), ",", ".") & "' rx='1.5' fill='#C2410C'/>") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                       ) & "</svg>")))
                                     ImagePosition: =ImagePosition.Fit
                                     LayoutMinHeight: =0
@@ -1080,7 +1089,7 @@
                                     LayoutMinWidth: =0
                                     Size: =9
                                     Text: |-
-                                      =If(varDAModo = "PROM", "% de plantas muestreadas", "Número de plantas")
+                                      =If(varDAModo = "PROM", "Plantas con síntomas por muestra", "Total de plantas con síntomas")
                                     VerticalAlign: =VerticalAlign.Middle
                               - imgDAMar:
                                   Control: Image@2.2.3
@@ -1092,12 +1101,12 @@
                                       With({mx: If(mx0 <= 0, 1, mx0 * 1.1), sl: 600 / Max(1, CountRows(colDAG)), k: Max(1, RoundUp(CountRows(colDAG) / 12, 0))},
                                       "data:image/svg+xml;utf8," & EncodeUrl(
                                       "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#475569'/><text x='68' y='16' fill='#334155'>Plantas con marchitez</text>" &
-                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "% de plantas", "plantas") & "</text>" &
+                                      "<text x='660' y='16' text-anchor='end' fill='#94A3B8' font-size='10'>" & If(varDAModo = "PROM", "plantas por muestra", "plantas con síntomas") & "</text>" &
                                       If(n = 0,
                                           "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>",
-                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' y2='" & Text(244 - 214 * g.Value / 4, "[$-en-US]0.0") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Text(248 - 214 * g.Value / 4, "[$-en-US]0.0") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(mx * g.Value / 4, If(mx < 10, "[$-en-US]0.0", "[$-en-US]0")) & "</text>") &
-                                          Concat(colDAG, "<rect x='" & Text(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 1, "[$-en-US]0.0") & "' y='" & Text(244 - 214 * Marchitez / mx, "[$-en-US]0.0") & "' width='" & Text(Max(1, sl * 0.8 / 1 - 1), "[$-en-US]0.0") & "' height='" & Text(214 * Marchitez / mx, "[$-en-US]0.0") & "' rx='1.5' fill='#475569'/>") &
-                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Text(60 + Ix * sl + sl / 2, "[$-en-US]0.0") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
+                                          Concat(Sequence(5, 0) As g, "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4, 1)), ",", ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4, 1)), ",", ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Text(Round(mx * g.Value / 4, If(mx < 10, 1, 0))) & "</text>") &
+                                          Concat(colDAG, "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0.1 + 0 * sl * 0.8 / 1, 1)), ",", ".") & "' y='" & Substitute(Text(Round(244 - 214 * Marchitez / mx, 1)), ",", ".") & "' width='" & Substitute(Text(Round(Max(1, sl * 0.8 / 1 - 1), 1)), ",", ".") & "' height='" & Substitute(Text(Round(214 * Marchitez / mx, 1)), ",", ".") & "' rx='1.5' fill='#475569'/>") &
+                                          Concat(Filter(colDAG, Mod(Ix, k) = 0), "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2, 1)), ",", ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Lbl & "</text>")
                                       ) & "</svg>")))
                                     ImagePosition: =ImagePosition.Fit
                                     LayoutMinHeight: =0
@@ -1153,7 +1162,7 @@
                         LayoutMinWidth: =0
                         Size: =9
                         Text: |-
-                          ="Promedio por planta muestreada en cada área · desliza a la derecha en pantallas pequeñas"
+                          ="Promedio por muestra en cada área · desliza a la derecha en pantallas pequeñas"
                         VerticalAlign: =VerticalAlign.Middle
                   - cntDAAreaScroll:
                       Control: GroupContainer@1.5.0
@@ -1175,9 +1184,9 @@
                               Font: =Font.'Segoe UI'
                               HtmlText: |-
                                 =With({xMosca: Max(0.000001, Max(colDAArea, Mosca / Max(1, Muestras))), xTrips: Max(0.000001, Max(colDAArea, Trips / Max(1, Muestras))), xAranaRoja: Max(0.000001, Max(colDAArea, AranaRoja / Max(1, Muestras))), xAcaroBlanco: Max(0.000001, Max(colDAArea, AcaroBlanco / Max(1, Muestras))), xFungusGnat: Max(0.000001, Max(colDAArea, FungusGnat / Max(1, Muestras))), xGusano: Max(0.000001, Max(colDAArea, Gusano / Max(1, Muestras))), xPicudo: Max(0.000001, Max(colDAArea, Picudo / Max(1, Muestras))), xPulgon: Max(0.000001, Max(colDAArea, Pulgon / Max(1, Muestras))), xAlternaria: Max(0.000001, Max(colDAArea, Alternaria / Max(1, Muestras))), xCenicilla: Max(0.000001, Max(colDAArea, Cenicilla / Max(1, Muestras))), xCladosporium: Max(0.000001, Max(colDAArea, Cladosporium / Max(1, Muestras))), xMildiu: Max(0.000001, Max(colDAArea, Mildiu / Max(1, Muestras))), xPhytophthora: Max(0.000001, Max(colDAArea, Phytophthora / Max(1, Muestras))), xVirus: Max(0.000001, Max(colDAArea, Virus / Max(1, Muestras))), xMarchitez: Max(0.000001, Max(colDAArea, Marchitez / Max(1, Muestras)))},
-                                "<div style='font-family:Segoe UI,Arial;font-size:11px;color:#0F172A'><table style='border-collapse:collapse;width:100%'><tr style='color:#64748B'><th style='text-align:left;padding:4px 6px'>Área</th><th style='padding:4px 3px'>Plantas</th>" & "<th style='padding:4px 3px'>Mosca</th>" & "<th style='padding:4px 3px'>Trips</th>" & "<th style='padding:4px 3px'>Araña</th>" & "<th style='padding:4px 3px'>Ácaro</th>" & "<th style='padding:4px 3px'>Fungus</th>" & "<th style='padding:4px 3px'>Gusano</th>" & "<th style='padding:4px 3px'>Picudo</th>" & "<th style='padding:4px 3px'>Pulgón</th>" & "<th style='padding:4px 3px'>Altern.</th>" & "<th style='padding:4px 3px'>Cenic.</th>" & "<th style='padding:4px 3px'>Clados.</th>" & "<th style='padding:4px 3px'>Mildiu</th>" & "<th style='padding:4px 3px'>Phyto.</th>" & "<th style='padding:4px 3px'>Virus %</th>" & "<th style='padding:4px 3px'>Marchit. %</th>" & "</tr>" &
-                                Concat(colDAArea, "<tr><td style='padding:4px 6px;white-space:nowrap;font-weight:600'>" & AREA & "</td><td style='text-align:center;padding:4px 3px;color:#64748B'>" & Muestras & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Mosca = 0, "#F8FAFC", Mosca / Max(1, Muestras) / xMosca <= 0.25, "#FFEDD5", Mosca / Max(1, Muestras) / xMosca <= 0.5, "#FED7AA", Mosca / Max(1, Muestras) / xMosca <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Mosca = 0, "·", Text(Mosca / Max(1, Muestras), If(Mosca / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Trips = 0, "#F8FAFC", Trips / Max(1, Muestras) / xTrips <= 0.25, "#FFEDD5", Trips / Max(1, Muestras) / xTrips <= 0.5, "#FED7AA", Trips / Max(1, Muestras) / xTrips <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Trips = 0, "·", Text(Trips / Max(1, Muestras), If(Trips / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(AranaRoja = 0, "#F8FAFC", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.25, "#FFEDD5", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.5, "#FED7AA", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(AranaRoja = 0, "·", Text(AranaRoja / Max(1, Muestras), If(AranaRoja / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(AcaroBlanco = 0, "#F8FAFC", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.25, "#FFEDD5", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.5, "#FED7AA", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(AcaroBlanco = 0, "·", Text(AcaroBlanco / Max(1, Muestras), If(AcaroBlanco / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(FungusGnat = 0, "#F8FAFC", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.25, "#FFEDD5", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.5, "#FED7AA", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(FungusGnat = 0, "·", Text(FungusGnat / Max(1, Muestras), If(FungusGnat / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Gusano = 0, "#F8FAFC", Gusano / Max(1, Muestras) / xGusano <= 0.25, "#FFEDD5", Gusano / Max(1, Muestras) / xGusano <= 0.5, "#FED7AA", Gusano / Max(1, Muestras) / xGusano <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Gusano = 0, "·", Text(Gusano / Max(1, Muestras), If(Gusano / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Picudo = 0, "#F8FAFC", Picudo / Max(1, Muestras) / xPicudo <= 0.25, "#FFEDD5", Picudo / Max(1, Muestras) / xPicudo <= 0.5, "#FED7AA", Picudo / Max(1, Muestras) / xPicudo <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Picudo = 0, "·", Text(Picudo / Max(1, Muestras), If(Picudo / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Pulgon = 0, "#F8FAFC", Pulgon / Max(1, Muestras) / xPulgon <= 0.25, "#FFEDD5", Pulgon / Max(1, Muestras) / xPulgon <= 0.5, "#FED7AA", Pulgon / Max(1, Muestras) / xPulgon <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Pulgon = 0, "·", Text(Pulgon / Max(1, Muestras), If(Pulgon / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Alternaria = 0, "#F8FAFC", Alternaria / Max(1, Muestras) / xAlternaria <= 0.25, "#FFEDD5", Alternaria / Max(1, Muestras) / xAlternaria <= 0.5, "#FED7AA", Alternaria / Max(1, Muestras) / xAlternaria <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Alternaria = 0, "·", Text(Alternaria / Max(1, Muestras), If(Alternaria / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Cenicilla = 0, "#F8FAFC", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.25, "#FFEDD5", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.5, "#FED7AA", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Cenicilla = 0, "·", Text(Cenicilla / Max(1, Muestras), If(Cenicilla / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Cladosporium = 0, "#F8FAFC", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.25, "#FFEDD5", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.5, "#FED7AA", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Cladosporium = 0, "·", Text(Cladosporium / Max(1, Muestras), If(Cladosporium / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Mildiu = 0, "#F8FAFC", Mildiu / Max(1, Muestras) / xMildiu <= 0.25, "#FFEDD5", Mildiu / Max(1, Muestras) / xMildiu <= 0.5, "#FED7AA", Mildiu / Max(1, Muestras) / xMildiu <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Mildiu = 0, "·", Text(Mildiu / Max(1, Muestras), If(Mildiu / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Phytophthora = 0, "#F8FAFC", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.25, "#FFEDD5", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.5, "#FED7AA", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Phytophthora = 0, "·", Text(Phytophthora / Max(1, Muestras), If(Phytophthora / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Virus = 0, "#F8FAFC", Virus / Max(1, Muestras) / xVirus <= 0.25, "#FFEDD5", Virus / Max(1, Muestras) / xVirus <= 0.5, "#FED7AA", Virus / Max(1, Muestras) / xVirus <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Virus = 0, "·", Text(Virus / Max(1, Muestras) * 100, If(Virus / Max(1, Muestras) * 100 < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Marchitez = 0, "#F8FAFC", Marchitez / Max(1, Muestras) / xMarchitez <= 0.25, "#FFEDD5", Marchitez / Max(1, Muestras) / xMarchitez <= 0.5, "#FED7AA", Marchitez / Max(1, Muestras) / xMarchitez <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Marchitez = 0, "·", Text(Marchitez / Max(1, Muestras) * 100, If(Marchitez / Max(1, Muestras) * 100 < 10, "0.00", "0"))) & "</td>" & "</tr>") &
-                                "</table><div style='margin-top:6px;color:#64748B;font-size:10px'>Promedio por planta muestreada (virus y marchitez: % de plantas). Más oscuro = mayor valor de esa columna entre las áreas · · = sin presencia</div></div>")
+                                "<div style='font-family:Segoe UI,Arial;font-size:11px;color:#0F172A'><table style='border-collapse:collapse;width:100%'><tr style='color:#64748B'><th style='text-align:left;padding:4px 6px'>Área</th><th style='padding:4px 3px'>Muestras</th>" & "<th style='padding:4px 3px'>Mosca</th>" & "<th style='padding:4px 3px'>Trips</th>" & "<th style='padding:4px 3px'>Araña</th>" & "<th style='padding:4px 3px'>Ácaro</th>" & "<th style='padding:4px 3px'>Fungus</th>" & "<th style='padding:4px 3px'>Gusano</th>" & "<th style='padding:4px 3px'>Picudo</th>" & "<th style='padding:4px 3px'>Pulgón</th>" & "<th style='padding:4px 3px'>Altern.</th>" & "<th style='padding:4px 3px'>Cenic.</th>" & "<th style='padding:4px 3px'>Clados.</th>" & "<th style='padding:4px 3px'>Mildiu</th>" & "<th style='padding:4px 3px'>Phyto.</th>" & "<th style='padding:4px 3px'>Virus</th>" & "<th style='padding:4px 3px'>Marchit.</th>" & "</tr>" &
+                                Concat(colDAArea, "<tr><td style='padding:4px 6px;white-space:nowrap;font-weight:600'>" & AREA & "</td><td style='text-align:center;padding:4px 3px;color:#64748B'>" & Muestras & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Mosca = 0, "#F8FAFC", Mosca / Max(1, Muestras) / xMosca <= 0.25, "#FFEDD5", Mosca / Max(1, Muestras) / xMosca <= 0.5, "#FED7AA", Mosca / Max(1, Muestras) / xMosca <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Mosca = 0, "·", Text(Mosca / Max(1, Muestras), If(Mosca / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Trips = 0, "#F8FAFC", Trips / Max(1, Muestras) / xTrips <= 0.25, "#FFEDD5", Trips / Max(1, Muestras) / xTrips <= 0.5, "#FED7AA", Trips / Max(1, Muestras) / xTrips <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Trips = 0, "·", Text(Trips / Max(1, Muestras), If(Trips / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(AranaRoja = 0, "#F8FAFC", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.25, "#FFEDD5", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.5, "#FED7AA", AranaRoja / Max(1, Muestras) / xAranaRoja <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(AranaRoja = 0, "·", Text(AranaRoja / Max(1, Muestras), If(AranaRoja / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(AcaroBlanco = 0, "#F8FAFC", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.25, "#FFEDD5", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.5, "#FED7AA", AcaroBlanco / Max(1, Muestras) / xAcaroBlanco <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(AcaroBlanco = 0, "·", Text(AcaroBlanco / Max(1, Muestras), If(AcaroBlanco / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(FungusGnat = 0, "#F8FAFC", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.25, "#FFEDD5", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.5, "#FED7AA", FungusGnat / Max(1, Muestras) / xFungusGnat <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(FungusGnat = 0, "·", Text(FungusGnat / Max(1, Muestras), If(FungusGnat / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Gusano = 0, "#F8FAFC", Gusano / Max(1, Muestras) / xGusano <= 0.25, "#FFEDD5", Gusano / Max(1, Muestras) / xGusano <= 0.5, "#FED7AA", Gusano / Max(1, Muestras) / xGusano <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Gusano = 0, "·", Text(Gusano / Max(1, Muestras), If(Gusano / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Picudo = 0, "#F8FAFC", Picudo / Max(1, Muestras) / xPicudo <= 0.25, "#FFEDD5", Picudo / Max(1, Muestras) / xPicudo <= 0.5, "#FED7AA", Picudo / Max(1, Muestras) / xPicudo <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Picudo = 0, "·", Text(Picudo / Max(1, Muestras), If(Picudo / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Pulgon = 0, "#F8FAFC", Pulgon / Max(1, Muestras) / xPulgon <= 0.25, "#FFEDD5", Pulgon / Max(1, Muestras) / xPulgon <= 0.5, "#FED7AA", Pulgon / Max(1, Muestras) / xPulgon <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Pulgon = 0, "·", Text(Pulgon / Max(1, Muestras), If(Pulgon / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Alternaria = 0, "#F8FAFC", Alternaria / Max(1, Muestras) / xAlternaria <= 0.25, "#FFEDD5", Alternaria / Max(1, Muestras) / xAlternaria <= 0.5, "#FED7AA", Alternaria / Max(1, Muestras) / xAlternaria <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Alternaria = 0, "·", Text(Alternaria / Max(1, Muestras), If(Alternaria / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Cenicilla = 0, "#F8FAFC", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.25, "#FFEDD5", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.5, "#FED7AA", Cenicilla / Max(1, Muestras) / xCenicilla <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Cenicilla = 0, "·", Text(Cenicilla / Max(1, Muestras), If(Cenicilla / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Cladosporium = 0, "#F8FAFC", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.25, "#FFEDD5", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.5, "#FED7AA", Cladosporium / Max(1, Muestras) / xCladosporium <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Cladosporium = 0, "·", Text(Cladosporium / Max(1, Muestras), If(Cladosporium / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Mildiu = 0, "#F8FAFC", Mildiu / Max(1, Muestras) / xMildiu <= 0.25, "#FFEDD5", Mildiu / Max(1, Muestras) / xMildiu <= 0.5, "#FED7AA", Mildiu / Max(1, Muestras) / xMildiu <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Mildiu = 0, "·", Text(Mildiu / Max(1, Muestras), If(Mildiu / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Phytophthora = 0, "#F8FAFC", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.25, "#FFEDD5", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.5, "#FED7AA", Phytophthora / Max(1, Muestras) / xPhytophthora <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Phytophthora = 0, "·", Text(Phytophthora / Max(1, Muestras), If(Phytophthora / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Virus = 0, "#F8FAFC", Virus / Max(1, Muestras) / xVirus <= 0.25, "#FFEDD5", Virus / Max(1, Muestras) / xVirus <= 0.5, "#FED7AA", Virus / Max(1, Muestras) / xVirus <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Virus = 0, "·", Text(Virus / Max(1, Muestras), If(Virus / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "<td style='text-align:center;padding:4px 3px;border:1px solid #FFFFFF;background:" & If(Marchitez = 0, "#F8FAFC", Marchitez / Max(1, Muestras) / xMarchitez <= 0.25, "#FFEDD5", Marchitez / Max(1, Muestras) / xMarchitez <= 0.5, "#FED7AA", Marchitez / Max(1, Muestras) / xMarchitez <= 0.75, "#FDBA74", "#FB923C") & "'>" & If(Marchitez = 0, "·", Text(Marchitez / Max(1, Muestras), If(Marchitez / Max(1, Muestras) < 10, "0.00", "0"))) & "</td>" & "</tr>") &
+                                "</table><div style='margin-top:6px;color:#64748B;font-size:10px'>Promedio por muestra (registro de MONITOREO). Más oscuro = mayor valor de esa columna entre las áreas · · = sin presencia</div></div>")
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1525,8 +1534,8 @@
                                 Cladosporium: r.Cladosporium * 1 / m,
                                 Mildiu: r.Mildiu * 1 / m,
                                 Phytophthora: r.Phytophthora * 1 / m,
-                                Virus: r.Virus * If(varDAModo = "PROM", 100, 1) / m,
-                                Marchitez: r.Marchitez * If(varDAModo = "PROM", 100, 1) / m}
+                                Virus: r.Virus * 1 / m,
+                                Marchitez: r.Marchitez * 1 / m}
                             ))
                         )
                     )

@@ -1,0 +1,64 @@
+CORRECCIÓN · SECCIÓN "DATOS ANTERIORES" (gráficas mal dibujadas y unidades)
+App: Plagicidas / Planificador · pantalla scrPlanificador
+================================================================================
+
+QUÉ PASABA
+  1. Gráficas rayadas y números cortados (solo se veía la primera cifra o letra):
+     las coordenadas del dibujo salían con coma decimal (por ejemplo 123,4). En el
+     dibujo la coma separa valores, así que cada punto y cada texto se colocaba mal.
+     El formato "[$-en-US]" no se respeta en tu configuración regional. Ahora se usa
+     Substitute(Text(Round(x; 1)); ","; "."), lo mismo que ya funciona en Virosis.
+  2. "Plantas con virus 336,3 %": cada fila de MONITOREO es una MUESTRA (registro)
+     con varias plantas, no una planta. Dividir plantas con virus entre registros da
+     más de 100 %. Ahora se muestra el número de plantas con síntomas y el promedio
+     por muestra; ya no se calcula un %.
+  3. El selector de nave mostraba solo "1"; ahora dice "Nave: 1".
+
+QUÉ CAMBIÓ EN LA SECCIÓN
+  • "Por planta" ahora se llama "Por muestra" (individuos ÷ registros de MONITOREO).
+  • Indicador "Muestras (registros)" en lugar de "Plantas muestreadas".
+  • Indicador "Plantas con síntomas de virus": total y promedio por muestra.
+  • Tabla de resumen: "Por muestra" y "Muestras con presencia".
+  • Tabla por área: columna "Muestras"; virus y marchitez como promedio por muestra.
+  • El ícono de recargar (⟳) vuelve a buscar el último registro de MONITOREO y
+    muestra las 8 semanas que terminan en él.
+
+
+================================================================================
+CÓMO APLICARLO (reemplazar el contenedor)
+================================================================================
+  1. En la vista de árbol borra el contenedor cntDatAnt
+     (scrPlanificador > cntRoot > cntDatAnt).
+  2. Abre DatosAnteriores_B2_cntDatAnt.txt (versión nueva) → selecciona todo → copiar.
+  3. Selecciona cntAnalisis (dentro de cntRoot) → Ctrl+V.
+  4. Comprueba que cntDatAnt quedó dentro de cntRoot y que ningún control terminó
+     en "_1".
+
+  NO cambian:
+    • btnDatosAnt (botón del menú)
+    • cntDAPop (popup de selección)
+  Los nombres son los mismos, así que siguen funcionando con el contenedor nuevo.
+
+
+================================================================================
+SI YA PEGASTE LA FASE 4 O LA FASE 5 DEL MONITOREO NUEVO
+================================================================================
+  Tenían el mismo problema de coma decimal en las gráficas:
+    • Fase 4: borra cntMonAn y pega de nuevo Fase4_B7_cntMonAn.txt (versión nueva)
+      debajo de cntMonMatriz.
+    • Fase 5: vuelve a pegar en la propiedad Image de las 13 imágenes las fórmulas
+      de Fase5_Graficas_Analisis.txt (versión nueva).
+  Si todavía no las habías pegado, usa directamente las versiones nuevas.
+
+
+================================================================================
+PRUEBAS
+================================================================================
+  [ ] Menú → Datos anteriores → tocar ⟳: periodo de 8 semanas hasta el último registro.
+  [ ] Mosca blanca y Trips: línea limpia con puntos, eje Y con números completos
+      (por ejemplo 0, 85, 170…) y fechas dd/mm abajo.
+  [ ] Trips: línea punteada del promedio con su etiqueta a la derecha.
+  [ ] Plagas y Enfermedades: barras por fecha, sin rayas.
+  [ ] Indicador de virus: número de plantas con síntomas, no un % mayor a 100.
+  [ ] "Por muestra" / "Total" cambia las escalas.
+  [ ] Elegir una nave: el botón dice "Nave: 1".

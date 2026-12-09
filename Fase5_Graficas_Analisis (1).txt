@@ -1,0 +1,293 @@
+FASE 5 · FÓRMULAS COMPLETAS DE LAS GRÁFICAS DEL MENÚ ANÁLISIS (propiedad Image)
+Cada fórmula reemplaza TODA la fórmula actual de la propiedad Image del control indicado.
+============================================================================================
+
+Control   : Image7
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Monitoreo
+Gráfica   : Mosca blanca (línea) y plantas con virus (barras)
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Virus); 0); Coalesce(Max(colAnFecha; Mosca); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#62DFA0'/><text x='68' y='16' fill='#334155'>Plantas con síntomas de virus (GV)</text><rect x='290.2' y='6' width='12' height='12' rx='2' fill='#7A5C0A'/><text x='308.2' y='16' fill='#334155'>Mosca blanca</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 1; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Virus / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 1 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Virus / mx; 1)); ","; ".") & "' rx='1.5' fill='#62DFA0'/>") &
+    "<polyline fill='none' stroke='#7A5C0A' stroke-width='2' stroke-linejoin='round' points='" & Concat(d; Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "," & Substitute(Text(Round(244 - 214 * Mosca / mx; 1)); ","; "."); " ") & "'/>" &
+    If(n <= 45; Concat(d; "<circle cx='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' cy='" & Substitute(Text(Round(244 - 214 * Mosca / mx; 1)); ","; ".") & "' r='3' fill='#7A5C0A' stroke='white' stroke-width='1'/>"); "") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image8
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Monitoreo
+Gráfica   : Trips con línea de promedio
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Trips); 0); 0) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#B5541A'/><text x='68' y='16' fill='#334155'>Trips</text><line x1='107.5' x2='121.5' y1='12' y2='12' stroke='#111827' stroke-width='2' stroke-dasharray='4 3'/><text x='125.5' y='16' fill='#334155'>Promedio</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    "<polyline fill='none' stroke='#B5541A' stroke-width='2' stroke-linejoin='round' points='" & Concat(d; Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "," & Substitute(Text(Round(244 - 214 * Trips / mx; 1)); ","; "."); " ") & "'/>" &
+    If(n <= 45; Concat(d; "<circle cx='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' cy='" & Substitute(Text(Round(244 - 214 * Trips / mx; 1)); ","; ".") & "' r='3' fill='#B5541A' stroke='white' stroke-width='1'/>"); "") &
+    With({a: Average(colAnFecha; Trips)}; "<line x1='60' x2='660' y1='" & Substitute(Text(Round(244 - 214 * a / mx; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * a / mx; 1)); ","; ".") & "' stroke='#111827' stroke-width='1.5' stroke-dasharray='6 4'/>" & "<text x='656' y='" & Substitute(Text(Round(244 - 214 * a / mx - 4; 1)); ","; ".") & "' text-anchor='end' fill='#111827' font-size='10'>Promedio " & Text(a; "0") & "</text>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : imgCardGraf
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Monitoreo
+Gráfica   : Ácaros, araña roja, fungus gnat, gusano, picudo y pulgón
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; AcaroBlanco); 0); Coalesce(Max(colAnFecha; AranaRoja); 0); Coalesce(Max(colAnFecha; FungusGnat); 0); Coalesce(Max(colAnFecha; Gusano); 0); Coalesce(Max(colAnFecha; Picudo); 0); Coalesce(Max(colAnFecha; Pulgon); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Ácaro blanco</text><rect x='151.6' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='169.6' y='16' fill='#334155'>Araña roja</text><rect x='240.6' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='258.6' y='16' fill='#334155'>Fungus gnat</text><rect x='335.9' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='353.9' y='16' fill='#334155'>Gusano / Larva</text><rect x='450.09999999999997' y='6' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='468.09999999999997' y='16' fill='#334155'>Picudo del chile</text><rect x='576.9' y='6' width='12' height='12' rx='2' fill='#6A1B9A'/><text x='594.9' y='16' fill='#334155'>Pulgón</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * AcaroBlanco / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * AcaroBlanco / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * AranaRoja / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * AranaRoja / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 2 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * FungusGnat / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * FungusGnat / mx; 1)); ","; ".") & "' rx='1.5' fill='#B08D1E'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 3 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Gusano / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Gusano / mx; 1)); ","; ".") & "' rx='1.5' fill='#7B1E24'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 4 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Picudo / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Picudo / mx; 1)); ","; ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 5 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Pulgon / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Pulgon / mx; 1)); ","; ".") & "' rx='1.5' fill='#6A1B9A'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image10
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Monitoreo
+Gráfica   : Plantas con virus
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Virus); 0); 0) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Plantas</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 1; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Virus / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 1 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Virus / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image9
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Monitoreo
+Gráfica   : Trips y mosca blanca
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Trips); 0); Coalesce(Max(colAnFecha; Mosca); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Trips</text><rect x='107.5' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='125.5' y='16' fill='#334155'>Mosca blanca</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 2; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Trips / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 2 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Trips / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 2; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Mosca / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 2 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Mosca / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image11
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Plagas
+Gráfica   : Trips y mosca blanca
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Trips); 0); Coalesce(Max(colAnFecha; Mosca); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Trips</text><rect x='107.5' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='125.5' y='16' fill='#334155'>Mosca blanca</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 2; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Trips / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 2 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Trips / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 2; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Mosca / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 2 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Mosca / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image12
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Plagas
+Gráfica   : Ácaros, araña roja, fungus gnat, gusano, picudo y pulgón
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; AcaroBlanco); 0); Coalesce(Max(colAnFecha; AranaRoja); 0); Coalesce(Max(colAnFecha; FungusGnat); 0); Coalesce(Max(colAnFecha; Gusano); 0); Coalesce(Max(colAnFecha; Picudo); 0); Coalesce(Max(colAnFecha; Pulgon); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Ácaro blanco</text><rect x='151.6' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='169.6' y='16' fill='#334155'>Araña roja</text><rect x='240.6' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='258.6' y='16' fill='#334155'>Fungus gnat</text><rect x='335.9' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='353.9' y='16' fill='#334155'>Gusano / Larva</text><rect x='450.09999999999997' y='6' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='468.09999999999997' y='16' fill='#334155'>Picudo del chile</text><rect x='576.9' y='6' width='12' height='12' rx='2' fill='#6A1B9A'/><text x='594.9' y='16' fill='#334155'>Pulgón</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * AcaroBlanco / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * AcaroBlanco / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * AranaRoja / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * AranaRoja / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 2 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * FungusGnat / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * FungusGnat / mx; 1)); ","; ".") & "' rx='1.5' fill='#B08D1E'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 3 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Gusano / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Gusano / mx; 1)); ","; ".") & "' rx='1.5' fill='#7B1E24'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 4 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Picudo / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Picudo / mx; 1)); ","; ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 5 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Pulgon / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Pulgon / mx; 1)); ","; ".") & "' rx='1.5' fill='#6A1B9A'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : imgCardGraf_1
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Plagas
+Gráfica   : Plantas con virus
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Virus); 0); 0) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Plantas</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 1; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Virus / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 1 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Virus / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image13
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Enfermedades
+Gráfica   : Alternaria, cenicilla, cladosporium, mildiu y phytophthora
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Alternaria); 0); Coalesce(Max(colAnFecha; Cenicilla); 0); Coalesce(Max(colAnFecha; Cladosporium); 0); Coalesce(Max(colAnFecha; Mildiu); 0); Coalesce(Max(colAnFecha; Phytophthora); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Alternaria</text><rect x='139.0' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='157.0' y='16' fill='#334155'>Cenicilla</text><rect x='221.7' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='239.7' y='16' fill='#334155'>Cladosporium / Curvularia</text><rect x='405.2' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='423.2' y='16' fill='#334155'>Mildiu</text><rect x='469.0' y='6' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='487.0' y='16' fill='#334155'>Phytophthora</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Alternaria / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Alternaria / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Cenicilla / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Cenicilla / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 2 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Cladosporium / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Cladosporium / mx; 1)); ","; ".") & "' rx='1.5' fill='#B08D1E'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 3 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Mildiu / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Mildiu / mx; 1)); ","; ".") & "' rx='1.5' fill='#7B1E24'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 4 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Phytophthora / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Phytophthora / mx; 1)); ","; ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : imgCardGraf_2
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Enfermedades
+Gráfica   : Plantas con marchitez
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Marchitez); 0); 0) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Plantas</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 1; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Marchitez / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 1 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Marchitez / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image11_1
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Plagueos
+Gráfica   : Trips y mosca blanca
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Trips); 0); Coalesce(Max(colAnFecha; Mosca); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Trips</text><rect x='107.5' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='125.5' y='16' fill='#334155'>Mosca blanca</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 2; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Trips / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 2 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Trips / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 2; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Mosca / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 2 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Mosca / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image12_1
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Plagueos
+Gráfica   : Ácaros, araña roja, fungus gnat, gusano, picudo y pulgón
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; AcaroBlanco); 0); Coalesce(Max(colAnFecha; AranaRoja); 0); Coalesce(Max(colAnFecha; FungusGnat); 0); Coalesce(Max(colAnFecha; Gusano); 0); Coalesce(Max(colAnFecha; Picudo); 0); Coalesce(Max(colAnFecha; Pulgon); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Ácaro blanco</text><rect x='151.6' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='169.6' y='16' fill='#334155'>Araña roja</text><rect x='240.6' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='258.6' y='16' fill='#334155'>Fungus gnat</text><rect x='335.9' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='353.9' y='16' fill='#334155'>Gusano / Larva</text><rect x='450.09999999999997' y='6' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='468.09999999999997' y='16' fill='#334155'>Picudo del chile</text><rect x='576.9' y='6' width='12' height='12' rx='2' fill='#6A1B9A'/><text x='594.9' y='16' fill='#334155'>Pulgón</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * AcaroBlanco / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * AcaroBlanco / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * AranaRoja / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * AranaRoja / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 2 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * FungusGnat / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * FungusGnat / mx; 1)); ","; ".") & "' rx='1.5' fill='#B08D1E'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 3 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Gusano / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Gusano / mx; 1)); ","; ".") & "' rx='1.5' fill='#7B1E24'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 4 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Picudo / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Picudo / mx; 1)); ","; ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 5 * sl * 0,8 / 6; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Pulgon / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 6 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Pulgon / mx; 1)); ","; ".") & "' rx='1.5' fill='#6A1B9A'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
+
+Control   : Image13_1
+Tipo      : Imagen
+Ubicación : scrPlanificador > cntRoot > cntAnalisis > pestaña Plagueos
+Gráfica   : Alternaria, cenicilla, cladosporium, mildiu y phytophthora
+Propiedad : Image
+Fórmula completa:
+
+With({d: ForAll(Sequence(CountRows(colAnFecha)) As s; Patch(Index(colAnFecha; s.Value); {Ix: s.Value - 1})); n: CountRows(colAnFecha)};
+With({mx: Max(4; RoundUp(Max(Coalesce(Max(colAnFecha; Alternaria); 0); Coalesce(Max(colAnFecha; Cenicilla); 0); Coalesce(Max(colAnFecha; Cladosporium); 0); Coalesce(Max(colAnFecha; Mildiu); 0); Coalesce(Max(colAnFecha; Phytophthora); 0)) * 1,1 / 4; 0) * 4); sl: 600 / Max(1; CountRows(colAnFecha)); k: Max(1; RoundUp(CountRows(colAnFecha) / 12; 0))};
+"data:image/svg+xml;utf8," & EncodeUrl(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 280' font-family='Segoe UI,Arial' font-size='11'><rect width='680' height='280' fill='white'/><rect x='50' y='6' width='12' height='12' rx='2' fill='#5BA33B'/><text x='68' y='16' fill='#334155'>Alternaria</text><rect x='139.0' y='6' width='12' height='12' rx='2' fill='#2E3A87'/><text x='157.0' y='16' fill='#334155'>Cenicilla</text><rect x='221.7' y='6' width='12' height='12' rx='2' fill='#B08D1E'/><text x='239.7' y='16' fill='#334155'>Cladosporium / Curvularia</text><rect x='405.2' y='6' width='12' height='12' rx='2' fill='#7B1E24'/><text x='423.2' y='16' fill='#334155'>Mildiu</text><rect x='469.0' y='6' width='12' height='12' rx='2' fill='#5DA9E9'/><text x='487.0' y='16' fill='#334155'>Phytophthora</text>" &
+If(n = 0;
+    "<text x='340' y='150' text-anchor='middle' fill='#94A3B8' font-size='13'>Sin registros en el periodo</text>";
+    Concat(Sequence(5; 0) As g; "<line x1='50' x2='660' y1='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' y2='" & Substitute(Text(Round(244 - 214 * g.Value / 4; 1)); ","; ".") & "' stroke='#EEF2F7'/>" & "<text x='44' y='" & Substitute(Text(Round(248 - 214 * g.Value / 4; 1)); ","; ".") & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & Substitute(Text(Round(mx * g.Value / 4; 0)); ","; ".") & "</text>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 0 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Alternaria / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Alternaria / mx; 1)); ","; ".") & "' rx='1.5' fill='#5BA33B'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 1 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Cenicilla / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Cenicilla / mx; 1)); ","; ".") & "' rx='1.5' fill='#2E3A87'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 2 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Cladosporium / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Cladosporium / mx; 1)); ","; ".") & "' rx='1.5' fill='#B08D1E'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 3 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Mildiu / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Mildiu / mx; 1)); ","; ".") & "' rx='1.5' fill='#7B1E24'/>") &
+    Concat(d; "<rect x='" & Substitute(Text(Round(60 + Ix * sl + sl * 0,1 + 4 * sl * 0,8 / 5; 1)); ","; ".") & "' y='" & Substitute(Text(Round(244 - 214 * Phytophthora / mx; 1)); ","; ".") & "' width='" & Substitute(Text(Round(Max(1; sl * 0,8 / 5 - 1); 1)); ","; ".") & "' height='" & Substitute(Text(Round(214 * Phytophthora / mx; 1)); ","; ".") & "' rx='1.5' fill='#5DA9E9'/>") &
+    Concat(Filter(d; Mod(Ix; k) = 0); "<text x='" & Substitute(Text(Round(60 + Ix * sl + sl / 2; 1)); ","; ".") & "' y='262' text-anchor='middle' fill='#64748B' font-size='10'>" & Text(FechaDia; "dd/mm") & "</text>")
+) & "</svg>")))
+
+--------------------------------------------------------------------------------------------
