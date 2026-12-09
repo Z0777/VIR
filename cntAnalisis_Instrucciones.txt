@@ -1,0 +1,41 @@
+SECCIÓN ANÁLISIS COMPLETA (cntAnalisis) · GRÁFICAS SIN QUICKCHART
+================================================================================
+
+QUÉ ES cntAnalisis_Completo.txt
+  Es tu misma sección Análisis (menú "Analisis"), tomada del código que me enviaste,
+  con UN solo cambio: la propiedad Image de las 13 gráficas ahora dibuja la gráfica
+  dentro de la app (SVG) en lugar de pedirla a QuickChart.
+  Todo lo demás queda idéntico: filtros (ddCultivos, ddNave, fechas), pestañas,
+  tarjetas, textos, tablas HTML, observaciones, Plagueos y btnAplicarFiltrosMonitoreo.
+
+  Gráficas cambiadas (149 controles en total, 13 modificados):
+    Pestaña Monitoreo ..... Image7, Image8, imgCardGraf, Image10, Image9
+    Pestaña Plagas ........ Image11, Image12, imgCardGraf_1
+    Pestaña Enfermedades .. Image13, imgCardGraf_2
+    Pestaña Plagueos ...... Image11_1, Image12_1, Image13_1
+
+  Ventajas: cargan al instante, no necesitan internet, no se cortan con muchos días,
+  y conservan los mismos colores, series y datos (colAnFecha).
+
+IMPORTANTE ANTES DE USARLO
+  Este archivo parte del código de la sección que me enviaste antes. Si después
+  cambiaste algo dentro de cntAnalisis (otro control, otra fórmula), ese cambio se
+  perdería al reemplazarla. En ese caso NO reemplaces la sección: usa
+  Fase5_Graficas_Analisis.txt y cambia solo la propiedad Image de las 13 imágenes.
+
+PASOS
+  1) En el árbol borra cntAnalisis (scrPlanificador > cntRoot > cntAnalisis).
+  2) Abre cntAnalisis_Completo.txt → selecciona todo → copiar.
+  3) Selecciona cntDatAnt (o cntMon) dentro de cntRoot → Ctrl+V.
+  4) Comprueba que cntAnalisis quedó dentro de cntRoot y que ningún control
+     terminó en "_1".
+  5) El botón del menú (Button1_3) no cambia: sigue haciendo
+     Select(btnAplicarFiltrosMonitoreo), que está dentro de esta sección.
+  6) Si una gráfica se ve recortada: en esa imagen, ImagePosition = ImagePosition.Fit.
+
+PRUEBAS
+  [ ] Menú Análisis → las 4 pestañas muestran sus gráficas con leyenda arriba
+      y fechas dd/mm abajo, sin rayas ni números cortados.
+  [ ] Cambiar cultivo, nave o fechas → las gráficas se actualizan como antes.
+  [ ] Periodo sin registros → "Sin registros en el periodo".
+  [ ] Tarjetas, observaciones y la pestaña Plagueos se ven igual que antes.
